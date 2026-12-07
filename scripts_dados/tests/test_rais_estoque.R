@@ -492,4 +492,21 @@ test_that("remuneração média retorna NA quando município tem vínculos ativo
   expect_identical(res$vinculos_ativos_clt, 4L)
   expect_true(is.na(res$remuneracao_media))
   expect_true(validar_rais_estoque(res, brutos_sem_rem, municipios_mock, exigir_27_ufs = FALSE))
+
+  # Espelha os 59 casos reais com vínculos ativos estatutários mas vinculos_ativos_clt == 0
+  brutos_so_estat <- data.frame(
+    ano = 2014L,
+    sigla_uf_fonte = "AC",
+    id_municipio_fonte = "1200401",
+    vinculos_ativos = 167L,
+    vinculos_ativos_clt = 0L,
+    soma_remuneracao_media = 250500,
+    n_remuneracao_media = 167L,
+    stringsAsFactors = FALSE
+  )
+  res_estat <- padronizar_rais_estoque(brutos_so_estat, municipios_mock, ano_inicial = 2009L)
+  expect_identical(res_estat$vinculos_ativos, 167L)
+  expect_identical(res_estat$vinculos_ativos_clt, 0L)
+  expect_equal(res_estat$remuneracao_media, 1500)
+  expect_true(validar_rais_estoque(res_estat, brutos_so_estat, municipios_mock, exigir_27_ufs = FALSE))
 })

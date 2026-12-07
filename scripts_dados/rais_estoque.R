@@ -20,7 +20,7 @@
 # A extração usa BigQuery / Base dos Dados em vez do download direto via raisr
 # no FTP do MTE porque a série 2009-2025 soma 295 arquivos .7z (38,37 GB) a
 # ~0,62-0,90 MB/s no FTP (~18-25 horas locais), enquanto a agregação server-side
-# no BigQuery cobre exatamente 2009-2025 em ~35 segundos (~41,5 GB dentro
+# no BigQuery cobre exatamente 2009-2025 em 32,5 segundos (41,54 GB dentro
 # da franquia gratuita de 1 TB/mês) e reconcilia com zero diferença contra o FTP.
 #
 # Configure BILLING_ID no arquivo .Renviron na raiz do projeto (nunca versionado)
