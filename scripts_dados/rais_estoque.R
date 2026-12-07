@@ -6,9 +6,10 @@
 # Publicação: piggyback, gh e httr, com autenticação do GitHub.
 #
 # Estoque anual de vínculos empregatícios formais ativos em 31 de dezembro
-# (total e recorte celetista compatível com o CAGED) e remuneração média mensal
-# nominal por município, a partir dos microdados da RAIS (MTE/PDET) consolidados
-# na Base dos Dados (basedosdados.br_me_rais.microdados_vinculos), desde 2009.
+# (total e recorte celetista compatível com o CAGED) e remuneração mensal
+# nominal (média e mediana) por município, a partir dos microdados da RAIS
+# (MTE/PDET) consolidados na Base dos Dados
+# (basedosdados.br_me_rais.microdados_vinculos), desde 2009.
 #
 # O recorte inicial em 2009 fornece o estoque em 31/12/2009 como denominador
 # pré-período (t - 1) para calcular taxas percentuais mensais dos fluxos do
@@ -20,7 +21,7 @@
 # A extração usa BigQuery / Base dos Dados em vez do download direto via raisr
 # no FTP do MTE porque a série 2009-2025 soma 295 arquivos .7z (38,37 GB) a
 # ~0,62-0,90 MB/s no FTP (~18-25 horas locais), enquanto a agregação server-side
-# no BigQuery cobre exatamente 2009-2025 em 32,5 segundos (41,54 GB dentro
+# no BigQuery cobre exatamente 2009-2025 em 78,7 segundos (41,54 GB dentro
 # da franquia gratuita de 1 TB/mês) e reconcilia com zero diferença contra o FTP.
 #
 # Configure BILLING_ID no arquivo .Renviron na raiz do projeto (nunca versionado)
@@ -63,7 +64,8 @@ estados_ibge <- data.frame(
 
 colunas_saida <- c(
   "ano", "code_state", "abbrev_state", "code_muni", "name_muni",
-  "vinculos_ativos", "vinculos_ativos_clt", "remuneracao_media"
+  "vinculos_ativos", "vinculos_ativos_clt",
+  "remuneracao_media", "remuneracao_mediana"
 )
 
 # 1. CAMADA BIGQUERY (SQL, TRAVA DE CUSTO E CACHE OPT-IN)
@@ -111,26 +113,55 @@ montar_query_rais_estoque <- function(ano_inicial = ano_inicial_padrao) {
 
   sprintf(
     paste(
+      "WITH base AS (",
+      "  SELECT",
+      "    CAST(ano AS INT64) AS ano,",
+      "    IFNULL(UPPER(TRIM(CAST(sigla_uf AS STRING))), '') AS sigla_uf_fonte,",
+      "    IFNULL(TRIM(CAST(id_municipio AS STRING)), '') AS id_municipio_fonte,",
+      "    TRIM(CAST(vinculo_ativo_3112 AS STRING)) = '1' AS eh_ativo,",
+      "    TRIM(CAST(tipo_vinculo AS STRING)) IN (%s) AS eh_clt,",
+      "    IF(",
+      "      TRIM(CAST(vinculo_ativo_3112 AS STRING)) = '1' AND valor_remuneracao_media > 0,",
+      "      CAST(valor_remuneracao_media AS FLOAT64),",
+      "      NULL",
+      "    ) AS remun_ativa_pos",
+      "  FROM `%s`",
+      "  WHERE ano >= %d",
+      "),",
+      "agregado AS (",
+      "  SELECT",
+      "    ano,",
+      "    sigla_uf_fonte,",
+      "    id_municipio_fonte,",
+      "    COUNTIF(eh_ativo) AS vinculos_ativos,",
+      "    COUNTIF(eh_ativo AND eh_clt) AS vinculos_ativos_clt,",
+      "    SUM(IFNULL(remun_ativa_pos, 0.0)) AS soma_remuneracao_media,",
+      "    COUNT(remun_ativa_pos) AS n_remuneracao_media",
+      "  FROM base",
+      "  GROUP BY ano, sigla_uf_fonte, id_municipio_fonte",
+      "),",
+      "mediana AS (",
+      "  SELECT DISTINCT",
+      "    ano,",
+      "    sigla_uf_fonte,",
+      "    id_municipio_fonte,",
+      "    PERCENTILE_CONT(remun_ativa_pos, 0.5) OVER (",
+      "      PARTITION BY ano, sigla_uf_fonte, id_municipio_fonte",
+      "    ) AS remuneracao_mediana",
+      "  FROM base",
+      ")",
       "SELECT",
-      "  CAST(ano AS INT64) AS ano,",
-      "  UPPER(TRIM(CAST(sigla_uf AS STRING))) AS sigla_uf_fonte,",
-      "  TRIM(CAST(id_municipio AS STRING)) AS id_municipio_fonte,",
-      "  COUNTIF(TRIM(CAST(vinculo_ativo_3112 AS STRING)) = '1') AS vinculos_ativos,",
-      "  COUNTIF(",
-      "    TRIM(CAST(vinculo_ativo_3112 AS STRING)) = '1'",
-      "    AND TRIM(CAST(tipo_vinculo AS STRING)) IN (%s)",
-      "  ) AS vinculos_ativos_clt,",
-      "  SUM(IF(",
-      "    TRIM(CAST(vinculo_ativo_3112 AS STRING)) = '1' AND valor_remuneracao_media > 0,",
-      "    CAST(valor_remuneracao_media AS FLOAT64),",
-      "    0.0",
-      "  )) AS soma_remuneracao_media,",
-      "  COUNTIF(",
-      "    TRIM(CAST(vinculo_ativo_3112 AS STRING)) = '1' AND valor_remuneracao_media > 0",
-      "  ) AS n_remuneracao_media",
-      "FROM `%s`",
-      "WHERE ano >= %d",
-      "GROUP BY ano, sigla_uf_fonte, id_municipio_fonte",
+      "  a.ano,",
+      "  a.sigla_uf_fonte,",
+      "  a.id_municipio_fonte,",
+      "  a.vinculos_ativos,",
+      "  a.vinculos_ativos_clt,",
+      "  a.soma_remuneracao_media,",
+      "  a.n_remuneracao_media,",
+      "  m.remuneracao_mediana",
+      "FROM agregado a",
+      "LEFT JOIN mediana m",
+      "  USING (ano, sigla_uf_fonte, id_municipio_fonte)",
       sep = "\n"
     ),
     lista_clt_sql,
@@ -141,7 +172,7 @@ montar_query_rais_estoque <- function(ano_inicial = ano_inicial_padrao) {
 
 caminho_cache_padrao <- function(ano_inicial = ano_inicial_padrao) {
   dir_cache <- tools::R_user_dir("av_imp_tz_rais_estoque", "cache")
-  file.path(dir_cache, sprintf("resumo_rais_bq_v2_%d.rds", as.integer(ano_inicial)))
+  file.path(dir_cache, sprintf("resumo_rais_bq_v3_%d.rds", as.integer(ano_inicial)))
 }
 
 executar_dry_run_bq <- function(sql, billing_id) {
@@ -277,6 +308,11 @@ normalizar_uf_fonte <- function(sigla_uf) {
   uf
 }
 
+consolidar_mediana <- function(medianas, n_remun) {
+  validos <- !is.na(medianas) & !is.na(n_remun) & n_remun > 0
+  if (sum(validos) == 1L) as.double(medianas[validos][1]) else NA_real_
+}
+
 padronizar_rais_estoque <- function(
   dados_brutos,
   municipios_geobr,
@@ -285,7 +321,8 @@ padronizar_rais_estoque <- function(
   esperadas <- c(
     "ano", "sigla_uf_fonte", "id_municipio_fonte",
     "vinculos_ativos", "vinculos_ativos_clt",
-    "soma_remuneracao_media", "n_remuneracao_media"
+    "soma_remuneracao_media", "n_remuneracao_media",
+    "remuneracao_mediana"
   )
   faltando <- setdiff(esperadas, names(dados_brutos))
   if (length(faltando)) {
@@ -368,11 +405,12 @@ padronizar_rais_estoque <- function(
     vinculos_ativos_clt = para_numerico_seguro(dados$vinculos_ativos_clt),
     soma_remuneracao_media = para_numerico_seguro(dados$soma_remuneracao_media),
     n_remuneracao_media = para_numerico_seguro(dados$n_remuneracao_media),
+    remuneracao_mediana = para_numerico_seguro(dados$remuneracao_mediana),
     stringsAsFactors = FALSE
   )
 
   # Consolida eventual multiplicidade de sentinelas ausentes (ex.: "" e NA) na mesma chave,
-  # preservando a média ponderada exata da remuneração mensal.
+  # preservando a média ponderada exata; a mediana só é mantida quando há um único subgrupo remunerado.
   preparado |>
     dplyr::group_by(ano, code_state, abbrev_state, code_muni, name_muni) |>
     dplyr::summarise(
@@ -380,6 +418,7 @@ padronizar_rais_estoque <- function(
       vinculos_ativos_clt = sum(vinculos_ativos_clt),
       soma_remuneracao_media = sum(soma_remuneracao_media),
       n_remuneracao_media = sum(n_remuneracao_media),
+      remuneracao_mediana = consolidar_mediana(remuneracao_mediana, n_remuneracao_media),
       .groups = "drop"
     ) |>
     dplyr::mutate(
@@ -390,7 +429,8 @@ padronizar_rais_estoque <- function(
         n_remuneracao_media > 0L,
         as.double(soma_remuneracao_media) / as.double(n_remuneracao_media),
         NA_real_
-      )
+      ),
+      remuneracao_mediana = ifelse(n_remuneracao_media > 0L, as.double(remuneracao_mediana), NA_real_)
     ) |>
     dplyr::arrange(ano, code_state, code_muni) |>
     dplyr::select(dplyr::all_of(colunas_saida))
@@ -434,7 +474,10 @@ validar_rais_estoque <- function(
     stop("Existem linhas duplicadas na chave ano x code_state x code_muni.", call. = FALSE)
   }
 
-  obrigatorias <- setdiff(colunas_saida, c("code_muni", "name_muni", "remuneracao_media"))
+  obrigatorias <- setdiff(
+    colunas_saida,
+    c("code_muni", "name_muni", "remuneracao_media", "remuneracao_mediana")
+  )
   if (anyNA(dados_finais[obrigatorias])) {
     stop("Campos obrigatórios ausentes (NA) na tabela final.", call. = FALSE)
   }
@@ -496,7 +539,15 @@ validar_rais_estoque <- function(
     stop("Valores inválidos em remuneracao_media.", call. = FALSE)
   }
 
-  # Reconciliação contábil exata dos totais (total e CLT) por ano e UF e da média ponderada por município.
+  tem_mediana <- !is.na(dados_finais$remuneracao_mediana)
+  if (!is.double(dados_finais$remuneracao_mediana) ||
+      any(tem_mediana & (!is.finite(dados_finais$remuneracao_mediana) | dados_finais$remuneracao_mediana <= 0)) ||
+      any(dados_finais$vinculos_ativos == 0L & tem_mediana) ||
+      any(!tem_remun & tem_mediana)) {
+    stop("Valores inválidos em remuneracao_mediana.", call. = FALSE)
+  }
+
+  # Reconciliação contábil exata dos totais (total e CLT) por ano e UF e da média/mediana por município.
   brutos_filt <- filtrar_escopo_rais(as.data.frame(dados_brutos, stringsAsFactors = FALSE), ano_inicial = ano_inicial)
   uf_bruta <- normalizar_uf_fonte(brutos_filt$sigla_uf_fonte)
   code_state_bruto <- estados_ibge$code_state[match(uf_bruta, estados_ibge$abbrev_state)]
@@ -524,6 +575,7 @@ validar_rais_estoque <- function(
     vinculos_ativos_clt = para_numerico_seguro(brutos_filt$vinculos_ativos_clt),
     soma_remuneracao_media = para_numerico_seguro(brutos_filt$soma_remuneracao_media),
     n_remuneracao_media = para_numerico_seguro(brutos_filt$n_remuneracao_media),
+    remuneracao_mediana = para_numerico_seguro(brutos_filt$remuneracao_mediana),
     stringsAsFactors = FALSE
   )
 
@@ -555,15 +607,17 @@ validar_rais_estoque <- function(
     dplyr::summarise(
       soma_remun = sum(soma_remuneracao_media),
       n_remun = sum(n_remuneracao_media),
+      mediana_fonte = consolidar_mediana(remuneracao_mediana, n_remuneracao_media),
       .groups = "drop"
     ) |>
     dplyr::mutate(
-      remun_fonte = ifelse(n_remun > 0, soma_remun / n_remun, NA_real_)
+      remun_fonte = ifelse(n_remun > 0, soma_remun / n_remun, NA_real_),
+      mediana_fonte = ifelse(n_remun > 0, mediana_fonte, NA_real_)
     )
 
   comparacao_remun <- dplyr::full_join(
-    esperado_remun[, c("ano", "code_state", "code_muni", "remun_fonte")],
-    dados_finais[, c("ano", "code_state", "code_muni", "remuneracao_media")],
+    esperado_remun[, c("ano", "code_state", "code_muni", "remun_fonte", "mediana_fonte")],
+    dados_finais[, c("ano", "code_state", "code_muni", "remuneracao_media", "remuneracao_mediana")],
     by = c("ano", "code_state", "code_muni")
   )
   na_dif <- is.na(comparacao_remun$remun_fonte) != is.na(comparacao_remun$remuneracao_media)
@@ -573,6 +627,14 @@ validar_rais_estoque <- function(
       any(na_dif) ||
       any(abs(comparacao_remun$remun_fonte[ambos_ok] - comparacao_remun$remuneracao_media[ambos_ok]) > tol_remun)) {
     stop("Valores reconciliados de remuneracao_media divergem da consulta bruta.", call. = FALSE)
+  }
+
+  na_med_dif <- is.na(comparacao_remun$mediana_fonte) != is.na(comparacao_remun$remuneracao_mediana)
+  ambos_med_ok <- !is.na(comparacao_remun$mediana_fonte) & !is.na(comparacao_remun$remuneracao_mediana)
+  tol_med <- 1e-9 * pmax(1, abs(comparacao_remun$mediana_fonte[ambos_med_ok]), abs(comparacao_remun$remuneracao_mediana[ambos_med_ok]))
+  if (any(na_med_dif) ||
+      any(abs(comparacao_remun$mediana_fonte[ambos_med_ok] - comparacao_remun$remuneracao_mediana[ambos_med_ok]) > tol_med)) {
+    stop("Valores reconciliados de remuneracao_mediana divergem da consulta bruta.", call. = FALSE)
   }
 
   invisible(TRUE)

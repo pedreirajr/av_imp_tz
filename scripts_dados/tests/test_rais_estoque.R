@@ -11,20 +11,24 @@ script <- if (file.exists("../rais_estoque.R")) {
 }
 source(script, encoding = "UTF-8")
 
-test_that("SQL da RAIS consulta total, recorte CLT do CAGED e remuneração média em ativos de 31/12", {
+test_that("SQL da RAIS consulta total, recorte CLT do CAGED, remuneração média e mediana exata", {
   sql <- montar_query_rais_estoque(ano_inicial = 2009L)
 
   expect_match(sql, "basedosdados\\.br_me_rais\\.microdados_vinculos")
   expect_match(sql, "WHERE ano >= 2009")
-  expect_match(sql, "COUNTIF\\(TRIM\\(CAST\\(vinculo_ativo_3112 AS STRING\\)\\) = '1'\\) AS vinculos_ativos")
+  expect_match(sql, "IFNULL\\(UPPER\\(TRIM\\(CAST\\(sigla_uf AS STRING\\)\\)\\), ''\\) AS sigla_uf_fonte")
+  expect_match(sql, "IFNULL\\(TRIM\\(CAST\\(id_municipio AS STRING\\)\\), ''\\) AS id_municipio_fonte")
+  expect_match(sql, "COUNTIF\\(eh_ativo\\) AS vinculos_ativos")
   expect_match(
     sql,
-    "AND TRIM\\(CAST\\(tipo_vinculo AS STRING\\)\\) IN \\('10', '15', '20', '25', '55', '60', '65', '70', '75', '90'\\)"
+    "TRIM\\(CAST\\(tipo_vinculo AS STRING\\)\\) IN \\('10', '15', '20', '25', '55', '60', '65', '70', '75', '90'\\)"
   )
-  expect_match(sql, "AS vinculos_ativos_clt")
+  expect_match(sql, "COUNTIF\\(eh_ativo AND eh_clt\\) AS vinculos_ativos_clt")
   expect_match(sql, "valor_remuneracao_media > 0")
   expect_match(sql, "AS soma_remuneracao_media")
   expect_match(sql, "AS n_remuneracao_media")
+  expect_match(sql, "PERCENTILE_CONT\\(remun_ativa_pos, 0\\.5\\) OVER")
+  expect_match(sql, "AS remuneracao_mediana")
   expect_match(sql, "GROUP BY ano, sigla_uf_fonte, id_municipio_fonte")
   expect_error(montar_query_rais_estoque(ano_inicial = 1984L), ">= 1985")
   expect_error(montar_query_rais_estoque(ano_inicial = NA_integer_), ">= 1985")
@@ -82,8 +86,8 @@ test_that("trava de BILLING_ID e limite de bytes no dry-run protegem custo e rej
   expect_false(chamou_query)
 })
 
-test_that("baixar_resumo_rais_bigquery consulta por padrão, versiona cache v2 e usa cache só com usar_cache = TRUE", {
-  expect_match(basename(caminho_cache_padrao(2009L)), "^resumo_rais_bq_v2_2009\\.rds$")
+test_that("baixar_resumo_rais_bigquery consulta por padrão, versiona cache v3 e usa cache só com usar_cache = TRUE", {
+  expect_match(basename(caminho_cache_padrao(2009L)), "^resumo_rais_bq_v3_2009\\.rds$")
 
   cache_tmp <- tempfile(fileext = ".rds")
   on.exit(unlink(cache_tmp), add = TRUE)
@@ -96,6 +100,7 @@ test_that("baixar_resumo_rais_bigquery consulta por padrão, versiona cache v2 e
     vinculos_ativos_clt = 30L,
     soma_remuneracao_media = 75000,
     n_remuneracao_media = 50L,
+    remuneracao_mediana = 1200,
     stringsAsFactors = FALSE
   )
   saveRDS(antigo, cache_tmp)
@@ -108,6 +113,7 @@ test_that("baixar_resumo_rais_bigquery consulta por padrão, versiona cache v2 e
     vinculos_ativos_clt = 70L,
     soma_remuneracao_media = 198000,
     n_remuneracao_media = 99L,
+    remuneracao_mediana = 1650,
     stringsAsFactors = FALSE
   )
 
@@ -129,6 +135,7 @@ test_that("baixar_resumo_rais_bigquery consulta por padrão, versiona cache v2 e
   expect_identical(chamou_query, 1L)
   expect_identical(res_padrao$vinculos_ativos, 99L)
   expect_identical(res_padrao$vinculos_ativos_clt, 70L)
+  expect_equal(res_padrao$remuneracao_mediana, 1650)
   expect_identical(readRDS(cache_tmp)$vinculos_ativos, 99L)
 
   res_cache <- baixar_resumo_rais_bigquery(
@@ -140,6 +147,7 @@ test_that("baixar_resumo_rais_bigquery consulta por padrão, versiona cache v2 e
   )
   expect_identical(res_cache$vinculos_ativos, 99L)
   expect_identical(res_cache$vinculos_ativos_clt, 70L)
+  expect_equal(res_cache$remuneracao_mediana, 1650)
 })
 
 municipios_mock <- data.frame(
@@ -158,17 +166,19 @@ brutos_mock <- data.frame(
   vinculos_ativos_clt = c(300, 800, 300, 30, 0, 12, 6500, 21000),
   soma_remuneracao_media = c(750000, 2400000, 875000, 105000, 0, 30000, 16000000, 75000000),
   n_remuneracao_media = c(500, 1200, 350, 42, 0, 10, 8000, 25000),
+  remuneracao_mediana = c(1100, 1450, 1900, 1800, NA_real_, 2200, 1500, 2100),
   stringsAsFactors = FALSE
 )
 
-test_that("padronizar_rais_estoque reconcilia 6/7 dígitos no geobr, calcula CLT e remuneração média e preserva 0/NA", {
+test_that("padronizar_rais_estoque reconcilia 6/7 dígitos no geobr, calcula CLT, média e mediana e preserva 0/NA", {
   res <- padronizar_rais_estoque(brutos_mock, municipios_mock, ano_inicial = 2009L)
 
   expect_identical(
     names(res),
     c(
       "ano", "code_state", "abbrev_state", "code_muni", "name_muni",
-      "vinculos_ativos", "vinculos_ativos_clt", "remuneracao_media"
+      "vinculos_ativos", "vinculos_ativos_clt",
+      "remuneracao_media", "remuneracao_mediana"
     )
   )
   expect_type(res$ano, "integer")
@@ -179,6 +189,7 @@ test_that("padronizar_rais_estoque reconcilia 6/7 dígitos no geobr, calcula CLT
   expect_type(res$vinculos_ativos, "integer")
   expect_type(res$vinculos_ativos_clt, "integer")
   expect_type(res$remuneracao_media, "double")
+  expect_type(res$remuneracao_mediana, "double")
   expect_true(all(res$ano >= 2009L))
 
   fn <- subset(res, code_muni == 2605459L)
@@ -188,11 +199,13 @@ test_that("padronizar_rais_estoque reconcilia 6/7 dígitos no geobr, calcula CLT
   expect_identical(fn$vinculos_ativos, 350L)
   expect_identical(fn$vinculos_ativos_clt, 300L)
   expect_equal(fn$remuneracao_media, 2500)
+  expect_equal(fn$remuneracao_mediana, 1900)
 
   zero_row <- subset(res, code_muni == 5101837L)
   expect_identical(zero_row$vinculos_ativos, 0L)
   expect_identical(zero_row$vinculos_ativos_clt, 0L)
   expect_true(is.na(zero_row$remuneracao_media))
+  expect_true(is.na(zero_row$remuneracao_mediana))
   expect_identical(zero_row$name_muni, "Boa Esperança do Norte")
 
   sp_ign <- subset(res, ano == 2009L & code_state == 35L)
@@ -203,6 +216,7 @@ test_that("padronizar_rais_estoque reconcilia 6/7 dígitos no geobr, calcula CLT
   expect_identical(sp_ign$vinculos_ativos, 42L)
   expect_identical(sp_ign$vinculos_ativos_clt, 30L)
   expect_equal(sp_ign$remuneracao_media, 2500)
+  expect_equal(sp_ign$remuneracao_mediana, 1800)
 
   ni_row <- subset(res, code_state == 99L)
   expect_identical(nrow(ni_row), 1L)
@@ -212,11 +226,12 @@ test_that("padronizar_rais_estoque reconcilia 6/7 dígitos no geobr, calcula CLT
   expect_identical(ni_row$vinculos_ativos, 15L)
   expect_identical(ni_row$vinculos_ativos_clt, 12L)
   expect_equal(ni_row$remuneracao_media, 3000)
+  expect_equal(ni_row$remuneracao_mediana, 2200)
 
   expect_true(validar_rais_estoque(res, brutos_mock, municipios_mock, exigir_27_ufs = FALSE))
 })
 
-test_that("padronizar_rais_estoque consolida sentinelas preservando média ponderada exata e converte integer64", {
+test_that("padronizar_rais_estoque consolida sentinelas preservando média ponderada e não inventa mediana", {
   skip_if_not_installed("bit64")
   brutos_sent <- data.frame(
     ano = c(2009L, 2009L, 2009L, 2009L),
@@ -226,6 +241,7 @@ test_that("padronizar_rais_estoque consolida sentinelas preservando média ponde
     vinculos_ativos_clt = bit64::as.integer64(c(8, 15, 25, 4)),
     soma_remuneracao_media = c(10000, 40000, 90000, 0),
     n_remuneracao_media = bit64::as.integer64(c(10, 20, 20, 0)),
+    remuneracao_mediana = c(950, 1800, 4000, NA_real_),
     stringsAsFactors = FALSE
   )
   res <- padronizar_rais_estoque(brutos_sent, municipios_mock, ano_inicial = 2009L)
@@ -235,11 +251,13 @@ test_that("padronizar_rais_estoque consolida sentinelas preservando média ponde
   expect_identical(sp_row$vinculos_ativos, 60L)
   expect_identical(sp_row$vinculos_ativos_clt, 48L)
   expect_equal(sp_row$remuneracao_media, 140000 / 50)
+  expect_true(is.na(sp_row$remuneracao_mediana))
 
   ni_row <- subset(res, code_state == 99L)
   expect_identical(ni_row$vinculos_ativos, 5L)
   expect_identical(ni_row$vinculos_ativos_clt, 4L)
   expect_true(is.na(ni_row$remuneracao_media))
+  expect_true(is.na(ni_row$remuneracao_mediana))
 
   expect_true(validar_rais_estoque(res, brutos_sent, municipios_mock, exigir_27_ufs = FALSE))
 })
@@ -250,6 +268,7 @@ test_that("padronizar_rais_estoque rejeita códigos IBGE inválidos, inexistente
       ano = 2009L, sigla_uf_fonte = uf, id_municipio_fonte = muni,
       vinculos_ativos = 10L, vinculos_ativos_clt = 8L,
       soma_remuneracao_media = 20000, n_remuneracao_media = 10L,
+      remuneracao_mediana = 1800,
       stringsAsFactors = FALSE
     )
   }
@@ -258,7 +277,7 @@ test_that("padronizar_rais_estoque rejeita códigos IBGE inválidos, inexistente
   expect_error(padronizar_rais_estoque(mk("SP", "2927408"), municipios_mock), "Inconsistência geográfica")
 })
 
-test_that("validar_rais_estoque barra duplicatas, negativos, CLT > total, remuneração inválida e erro de reconciliação", {
+test_that("validar_rais_estoque barra duplicatas, negativos, CLT > total, média/mediana inválidas e erro de reconciliação", {
   res <- padronizar_rais_estoque(brutos_mock, municipios_mock, ano_inicial = 2009L)
 
   expect_error(
@@ -309,6 +328,27 @@ test_that("validar_rais_estoque barra duplicatas, negativos, CLT > total, remune
     "remuneracao_media divergem"
   )
 
+  med_zero <- res
+  med_zero$remuneracao_mediana[1] <- 0
+  expect_error(
+    validar_rais_estoque(med_zero, brutos_mock, municipios_mock, exigir_27_ufs = FALSE),
+    "remuneracao_mediana"
+  )
+
+  med_com_estoque_zero <- res
+  med_com_estoque_zero$remuneracao_mediana[idx_z] <- 1200
+  expect_error(
+    validar_rais_estoque(med_com_estoque_zero, brutos_mock, municipios_mock, exigir_27_ufs = FALSE),
+    "remuneracao_mediana"
+  )
+
+  med_divergente <- res
+  med_divergente$remuneracao_mediana[1] <- med_divergente$remuneracao_mediana[1] + 5
+  expect_error(
+    validar_rais_estoque(med_divergente, brutos_mock, municipios_mock, exigir_27_ufs = FALSE),
+    "remuneracao_mediana divergem"
+  )
+
   na_val <- res
   na_val$vinculos_ativos[1] <- NA_integer_
   expect_error(
@@ -324,6 +364,7 @@ test_that("validar_rais_estoque barra duplicatas, negativos, CLT > total, remune
     vinculos_ativos_clt = c(80L, 90L),
     soma_remuneracao_media = c(200000, 264000),
     n_remuneracao_media = c(100L, 120L),
+    remuneracao_mediana = c(1500, 1700),
     stringsAsFactors = FALSE
   )
   buraco_res <- padronizar_rais_estoque(buraco_brutos, municipios_mock, ano_inicial = 2009L)
@@ -359,7 +400,7 @@ test_that("validar_rais_estoque barra duplicatas, negativos, CLT > total, remune
   )
 })
 
-test_that("preparar_asset escreve Parquet válido com 8 colunas exclusivamente em tempdir()", {
+test_that("preparar_asset escreve Parquet válido com 9 colunas exclusivamente em tempdir()", {
   res <- padronizar_rais_estoque(brutos_mock, municipios_mock, ano_inicial = 2009L)
   caminho <- preparar_asset(res)
   on.exit(unlink(caminho), add = TRUE)
@@ -377,6 +418,7 @@ test_that("preparar_asset escreve Parquet válido com 8 colunas exclusivamente e
   expect_identical(as.integer(lido$vinculos_ativos), as.integer(res$vinculos_ativos))
   expect_identical(as.integer(lido$vinculos_ativos_clt), as.integer(res$vinculos_ativos_clt))
   expect_equal(as.double(lido$remuneracao_media), as.double(res$remuneracao_media))
+  expect_equal(as.double(lido$remuneracao_mediana), as.double(res$remuneracao_mediana))
 })
 
 test_that("executar rejeita argumentos inválidos e apaga Parquet temporário em --publicar mesmo sob falha", {
@@ -424,7 +466,7 @@ test_that("executar rejeita argumentos inválidos e apaga Parquet temporário em
   expect_true(file.exists(arq_local))
 })
 
-test_that("regressão da auditoria real: zeros, ausências sem preenchimento, NI, CLT e remuneração média", {
+test_that("regressão da auditoria real: zeros, ausências sem preenchimento, NI, CLT, média e mediana", {
   municipios_audit <- data.frame(
     code_muni = c(1303601L, 2106359L, 2111672L, 2204550L, 2605459L, 5101837L),
     name_muni = c(
@@ -436,11 +478,6 @@ test_that("regressão da auditoria real: zeros, ausências sem preenchimento, NI
     stringsAsFactors = FALSE
   )
 
-  # Espelha achados reais:
-  # - São Roberto (2111672) ausente em 2009 e presente a partir de 2010
-  # - Guaribas (2204550) com 0 em 2010 e Marajá do Sena (2106359) com 0 em 2011 (remuneracao_media = NA)
-  # - Santa Isabel do Rio Negro (1303601): queda transitória no total (1291 -> 29) com CLT estável (30 -> 24)
-  # - Fernando de Noronha (2605459), Boa Esperança do Norte (5101837) e NI (99/"NI", 3066 ativos)
   brutos_audit <- data.frame(
     ano = c(2009L, 2009L, 2009L, 2010L, 2010L, 2010L, 2010L, 2011L, 2011L, 2011L, 2011L),
     sigla_uf_fonte = c("AM", "PE", "PI", "AM", "MA", "PI", "PE", "MA", "PE", "MT", NA),
@@ -457,6 +494,7 @@ test_that("regressão da auditoria real: zeros, ausências sem preenchimento, NI
       0, 2424400, 429000, 9198000
     ),
     n_remuneracao_media = c(1291L, 1025L, 10L, 29L, 180L, 0L, 1049L, 0L, 1102L, 143L, 3066L),
+    remuneracao_mediana = c(1950, 1700, 1050, 2100, 1300, NA_real_, 1800, NA_real_, 1900, 2500, 2241.17),
     stringsAsFactors = FALSE
   )
 
@@ -466,17 +504,20 @@ test_that("regressão da auditoria real: zeros, ausências sem preenchimento, NI
   expect_identical(nrow(subset(res, ano == 2009L & code_muni == 2111672L)), 0L)
   expect_identical(subset(res, ano == 2010L & code_muni == 2204550L)$vinculos_ativos, 0L)
   expect_true(is.na(subset(res, ano == 2010L & code_muni == 2204550L)$remuneracao_media))
+  expect_true(is.na(subset(res, ano == 2010L & code_muni == 2204550L)$remuneracao_mediana))
   expect_identical(subset(res, ano == 2011L & code_muni == 2106359L)$vinculos_ativos, 0L)
   expect_identical(subset(res, ano == 2010L & code_muni == 1303601L)$vinculos_ativos_clt, 24L)
   expect_equal(subset(res, ano == 2010L & code_muni == 1303601L)$remuneracao_media, 2500)
+  expect_equal(subset(res, ano == 2010L & code_muni == 1303601L)$remuneracao_mediana, 2100)
   expect_identical(subset(res, ano == 2011L & code_muni == 5101837L)$vinculos_ativos, 143L)
   expect_identical(subset(res, ano == 2011L & code_state == 99L)$abbrev_state, "NI")
   expect_identical(subset(res, ano == 2011L & code_state == 99L)$vinculos_ativos_clt, 2900L)
+  expect_equal(subset(res, ano == 2011L & code_state == 99L)$remuneracao_mediana, 2241.17)
   expect_true(is.na(subset(res, ano == 2011L & code_state == 99L)$code_muni))
   expect_true(validar_rais_estoque(res, brutos_audit, municipios_audit, exigir_27_ufs = FALSE))
 })
 
-test_that("remuneração média retorna NA quando município tem vínculos ativos mas nenhum com remuneração > 0", {
+test_that("remuneração média e mediana tratam ausência de vínculos remunerados e estoque só estatutário", {
   brutos_sem_rem <- data.frame(
     ano = 2009L,
     sigla_uf_fonte = "AC",
@@ -485,15 +526,16 @@ test_that("remuneração média retorna NA quando município tem vínculos ativo
     vinculos_ativos_clt = 4L,
     soma_remuneracao_media = 0,
     n_remuneracao_media = 0L,
+    remuneracao_mediana = NA_real_,
     stringsAsFactors = FALSE
   )
   res <- padronizar_rais_estoque(brutos_sem_rem, municipios_mock, ano_inicial = 2009L)
   expect_identical(res$vinculos_ativos, 12L)
   expect_identical(res$vinculos_ativos_clt, 4L)
   expect_true(is.na(res$remuneracao_media))
+  expect_true(is.na(res$remuneracao_mediana))
   expect_true(validar_rais_estoque(res, brutos_sem_rem, municipios_mock, exigir_27_ufs = FALSE))
 
-  # Espelha os 59 casos reais com vínculos ativos estatutários mas vinculos_ativos_clt == 0
   brutos_so_estat <- data.frame(
     ano = 2014L,
     sigla_uf_fonte = "AC",
@@ -502,11 +544,13 @@ test_that("remuneração média retorna NA quando município tem vínculos ativo
     vinculos_ativos_clt = 0L,
     soma_remuneracao_media = 250500,
     n_remuneracao_media = 167L,
+    remuneracao_mediana = 1350,
     stringsAsFactors = FALSE
   )
   res_estat <- padronizar_rais_estoque(brutos_so_estat, municipios_mock, ano_inicial = 2009L)
   expect_identical(res_estat$vinculos_ativos, 167L)
   expect_identical(res_estat$vinculos_ativos_clt, 0L)
   expect_equal(res_estat$remuneracao_media, 1500)
+  expect_equal(res_estat$remuneracao_mediana, 1350)
   expect_true(validar_rais_estoque(res_estat, brutos_so_estat, municipios_mock, exigir_27_ufs = FALSE))
 })
