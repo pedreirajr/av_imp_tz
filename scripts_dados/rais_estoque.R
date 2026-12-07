@@ -417,8 +417,8 @@ padronizar_rais_estoque <- function(
       vinculos_ativos = sum(vinculos_ativos),
       vinculos_ativos_clt = sum(vinculos_ativos_clt),
       soma_remuneracao_media = sum(soma_remuneracao_media),
-      n_remuneracao_media = sum(n_remuneracao_media),
       remuneracao_mediana = consolidar_mediana(remuneracao_mediana, n_remuneracao_media),
+      n_remuneracao_media = sum(n_remuneracao_media),
       .groups = "drop"
     ) |>
     dplyr::mutate(

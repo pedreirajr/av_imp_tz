@@ -234,24 +234,30 @@ test_that("padronizar_rais_estoque reconcilia 6/7 dígitos no geobr, calcula CLT
 test_that("padronizar_rais_estoque consolida sentinelas preservando média ponderada e não inventa mediana", {
   skip_if_not_installed("bit64")
   brutos_sent <- data.frame(
-    ano = c(2009L, 2009L, 2009L, 2009L),
-    sigla_uf_fonte = c("SP", "SP", "SP", ""),
-    id_municipio_fonte = c("", "0000000", "359999", "9999999"),
-    vinculos_ativos = bit64::as.integer64(c(10, 20, 30, 5)),
-    vinculos_ativos_clt = bit64::as.integer64(c(8, 15, 25, 4)),
-    soma_remuneracao_media = c(10000, 40000, 90000, 0),
-    n_remuneracao_media = bit64::as.integer64(c(10, 20, 20, 0)),
-    remuneracao_mediana = c(950, 1800, 4000, NA_real_),
+    ano = c(2009L, 2009L, 2009L, 2009L, 2009L, 2009L),
+    sigla_uf_fonte = c("SP", "SP", "SP", "PE", "PE", ""),
+    id_municipio_fonte = c("", "0000000", "359999", "", "269999", "9999999"),
+    vinculos_ativos = bit64::as.integer64(c(10, 20, 30, 10, 3, 5)),
+    vinculos_ativos_clt = bit64::as.integer64(c(8, 15, 25, 9, 2, 4)),
+    soma_remuneracao_media = c(10000, 40000, 90000, 20000, 0, 0),
+    n_remuneracao_media = bit64::as.integer64(c(10, 20, 20, 10, 0, 0)),
+    remuneracao_mediana = c(950, 1800, 4000, 1500, 999, NA_real_),
     stringsAsFactors = FALSE
   )
   res <- padronizar_rais_estoque(brutos_sent, municipios_mock, ano_inicial = 2009L)
 
-  expect_identical(nrow(res), 2L)
+  expect_identical(nrow(res), 3L)
   sp_row <- subset(res, code_state == 35L)
   expect_identical(sp_row$vinculos_ativos, 60L)
   expect_identical(sp_row$vinculos_ativos_clt, 48L)
   expect_equal(sp_row$remuneracao_media, 140000 / 50)
   expect_true(is.na(sp_row$remuneracao_mediana))
+
+  pe_row <- subset(res, code_state == 26L)
+  expect_identical(pe_row$vinculos_ativos, 13L)
+  expect_identical(pe_row$vinculos_ativos_clt, 11L)
+  expect_equal(pe_row$remuneracao_media, 2000)
+  expect_equal(pe_row$remuneracao_mediana, 1500)
 
   ni_row <- subset(res, code_state == 99L)
   expect_identical(ni_row$vinculos_ativos, 5L)
@@ -310,7 +316,7 @@ test_that("validar_rais_estoque barra duplicatas, negativos, CLT > total, média
   rem_zero$remuneracao_media[1] <- 0
   expect_error(
     validar_rais_estoque(rem_zero, brutos_mock, municipios_mock, exigir_27_ufs = FALSE),
-    "remuneracao_media"
+    "Valores inválidos em remuneracao_media"
   )
 
   rem_com_estoque_zero <- res
@@ -318,7 +324,7 @@ test_that("validar_rais_estoque barra duplicatas, negativos, CLT > total, média
   rem_com_estoque_zero$remuneracao_media[idx_z] <- 1500
   expect_error(
     validar_rais_estoque(rem_com_estoque_zero, brutos_mock, municipios_mock, exigir_27_ufs = FALSE),
-    "remuneracao_media"
+    "Valores inválidos em remuneracao_media"
   )
 
   rem_divergente <- res
@@ -332,14 +338,21 @@ test_that("validar_rais_estoque barra duplicatas, negativos, CLT > total, média
   med_zero$remuneracao_mediana[1] <- 0
   expect_error(
     validar_rais_estoque(med_zero, brutos_mock, municipios_mock, exigir_27_ufs = FALSE),
-    "remuneracao_mediana"
+    "Valores inválidos em remuneracao_mediana"
   )
 
   med_com_estoque_zero <- res
   med_com_estoque_zero$remuneracao_mediana[idx_z] <- 1200
   expect_error(
     validar_rais_estoque(med_com_estoque_zero, brutos_mock, municipios_mock, exigir_27_ufs = FALSE),
-    "remuneracao_mediana"
+    "Valores inválidos em remuneracao_mediana"
+  )
+
+  med_sem_media <- res
+  med_sem_media$remuneracao_media[1] <- NA_real_
+  expect_error(
+    validar_rais_estoque(med_sem_media, brutos_mock, municipios_mock, exigir_27_ufs = FALSE),
+    "Valores inválidos em remuneracao_mediana"
   )
 
   med_divergente <- res
