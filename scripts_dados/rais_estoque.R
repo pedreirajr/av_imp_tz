@@ -5,18 +5,22 @@
 # Dependências: bigrquery, dplyr, geobr, sf, arrow, jsonlite;
 # Publicação: piggyback, gh e httr, com autenticação do GitHub.
 #
-# Estoque anual de vínculos empregatícios formais ativos em 31 de dezembro por
-# município, a partir dos microdados da RAIS (MTE/PDET) consolidados na Base dos
-# Dados (basedosdados.br_me_rais.microdados_vinculos), desde o ano-base 2009.
+# Estoque anual de vínculos empregatícios formais ativos em 31 de dezembro
+# (total e recorte celetista compatível com o CAGED) e remuneração média mensal
+# nominal por município, a partir dos microdados da RAIS (MTE/PDET) consolidados
+# na Base dos Dados (basedosdados.br_me_rais.microdados_vinculos), desde 2009.
 #
 # O recorte inicial em 2009 fornece o estoque em 31/12/2009 como denominador
 # pré-período (t - 1) para calcular taxas percentuais mensais dos fluxos do
 # CAGED municipal (caged_movimentacoes_mensais.parquet, iniciado em 2010-01).
+# Para taxas do CAGED, recomenda-se usar vinculos_ativos_clt (10 códigos CLT de
+# tipo_vinculo), que compartilha o escopo do CAGED e reduz fortemente quedas
+# transitórias ligadas a omissões de declaração de prefeituras.
 #
 # A extração usa BigQuery / Base dos Dados em vez do download direto via raisr
 # no FTP do MTE porque a série 2009-2025 soma 295 arquivos .7z (38,37 GB) a
 # ~0,62-0,90 MB/s no FTP (~18-25 horas locais), enquanto a agregação server-side
-# no BigQuery cobre exatamente 2009-2025 sem RLS em ~20 segundos (~28 GB dentro
+# no BigQuery cobre exatamente 2009-2025 em ~35 segundos (~41,5 GB dentro
 # da franquia gratuita de 1 TB/mês) e reconcilia com zero diferença contra o FTP.
 #
 # Configure BILLING_ID no arquivo .Renviron na raiz do projeto (nunca versionado)
@@ -34,6 +38,16 @@ ano_inicial_padrao <- 2009L
 limite_bytes_padrao <- 250 * 1024^3 # 250 GB (limite de segurança dentro de 1 TB/mês gratuito)
 tabela_rais_bq <- "basedosdados.br_me_rais.microdados_vinculos"
 
+# Códigos oficiais de tipo_vinculo (dicionário Base dos Dados / MTE) sob escopo
+# celetista do CAGED: CLT urbano/rural PJ/PF por prazo indeterminado (10, 15,
+# 20, 25) e determinado (60, 65, 70, 75), aprendiz (55) e contrato prazo
+# determinado Lei 9.601/1998 (90). Exclui estatutários (30, 31, 35), avulsos
+# (40), temporários Lei 6.019 (50), diretores (80) e contratos temporários
+# públicos federal/estadual/municipal (95, 96, 97).
+codigos_tipo_vinculo_clt <- c(
+  "10", "15", "20", "25", "55", "60", "65", "70", "75", "90"
+)
+
 estados_ibge <- data.frame(
   code_state = c(11:17, 21:29, 31:33, 35L, 41:43, 50:53, 99L),
   abbrev_state = c(
@@ -49,7 +63,7 @@ estados_ibge <- data.frame(
 
 colunas_saida <- c(
   "ano", "code_state", "abbrev_state", "code_muni", "name_muni",
-  "vinculos_ativos"
+  "vinculos_ativos", "vinculos_ativos_clt", "remuneracao_media"
 )
 
 # 1. CAMADA BIGQUERY (SQL, TRAVA DE CUSTO E CACHE OPT-IN)
@@ -93,18 +107,33 @@ montar_query_rais_estoque <- function(ano_inicial = ano_inicial_padrao) {
     stop("ano_inicial deve ser um inteiro >= 1985.", call. = FALSE)
   }
 
+  lista_clt_sql <- paste(sprintf("'%s'", codigos_tipo_vinculo_clt), collapse = ", ")
+
   sprintf(
     paste(
       "SELECT",
       "  CAST(ano AS INT64) AS ano,",
       "  UPPER(TRIM(CAST(sigla_uf AS STRING))) AS sigla_uf_fonte,",
       "  TRIM(CAST(id_municipio AS STRING)) AS id_municipio_fonte,",
-      "  COUNTIF(TRIM(CAST(vinculo_ativo_3112 AS STRING)) = '1') AS vinculos_ativos",
+      "  COUNTIF(TRIM(CAST(vinculo_ativo_3112 AS STRING)) = '1') AS vinculos_ativos,",
+      "  COUNTIF(",
+      "    TRIM(CAST(vinculo_ativo_3112 AS STRING)) = '1'",
+      "    AND TRIM(CAST(tipo_vinculo AS STRING)) IN (%s)",
+      "  ) AS vinculos_ativos_clt,",
+      "  SUM(IF(",
+      "    TRIM(CAST(vinculo_ativo_3112 AS STRING)) = '1' AND valor_remuneracao_media > 0,",
+      "    CAST(valor_remuneracao_media AS FLOAT64),",
+      "    0.0",
+      "  )) AS soma_remuneracao_media,",
+      "  COUNTIF(",
+      "    TRIM(CAST(vinculo_ativo_3112 AS STRING)) = '1' AND valor_remuneracao_media > 0",
+      "  ) AS n_remuneracao_media",
       "FROM `%s`",
       "WHERE ano >= %d",
       "GROUP BY ano, sigla_uf_fonte, id_municipio_fonte",
       sep = "\n"
     ),
+    lista_clt_sql,
     tabela_rais_bq,
     ano_min
   )
@@ -112,7 +141,7 @@ montar_query_rais_estoque <- function(ano_inicial = ano_inicial_padrao) {
 
 caminho_cache_padrao <- function(ano_inicial = ano_inicial_padrao) {
   dir_cache <- tools::R_user_dir("av_imp_tz_rais_estoque", "cache")
-  file.path(dir_cache, sprintf("resumo_rais_bq_%d.rds", as.integer(ano_inicial)))
+  file.path(dir_cache, sprintf("resumo_rais_bq_v2_%d.rds", as.integer(ano_inicial)))
 }
 
 executar_dry_run_bq <- function(sql, billing_id) {
@@ -152,19 +181,12 @@ baixar_resumo_rais_bigquery <- function(
 
   message("Executando dry-run gratuito no BigQuery para validar sintaxe e volume de bytes...")
   bytes_estimados <- dry_run_fn(sql, billing)
-  if (length(bytes_estimados) == 0L) {
-    message(sprintf(
-      "Dry-run aprovado (estimativa de bytes omitida pelo BigQuery por Row-Level Security; trava server-side ativa em %.2f GB).",
-      max_bytes / (1024^3)
-    ))
-  } else {
-    verificar_limite_bytes(bytes_estimados, max_bytes = max_bytes)
-    message(sprintf(
-      "Dry-run aprovado: %.2f GB estimados (limite: %.2f GB).",
-      bytes_estimados / (1024^3),
-      max_bytes / (1024^3)
-    ))
-  }
+  verificar_limite_bytes(bytes_estimados, max_bytes = max_bytes)
+  message(sprintf(
+    "Dry-run aprovado: %.2f GB estimados (limite: %.2f GB).",
+    bytes_estimados / (1024^3),
+    max_bytes / (1024^3)
+  ))
 
   dados_brutos <- query_fn(sql, billing, max_bytes = max_bytes)
 
@@ -260,7 +282,11 @@ padronizar_rais_estoque <- function(
   municipios_geobr,
   ano_inicial = ano_inicial_padrao
 ) {
-  esperadas <- c("ano", "sigla_uf_fonte", "id_municipio_fonte", "vinculos_ativos")
+  esperadas <- c(
+    "ano", "sigla_uf_fonte", "id_municipio_fonte",
+    "vinculos_ativos", "vinculos_ativos_clt",
+    "soma_remuneracao_media", "n_remuneracao_media"
+  )
   faltando <- setdiff(esperadas, names(dados_brutos))
   if (length(faltando)) {
     stop("Colunas obrigatórias ausentes na consulta bruta: ", paste(faltando, collapse = ", "), call. = FALSE)
@@ -339,18 +365,32 @@ padronizar_rais_estoque <- function(
     code_muni = as.integer(code_muni_final),
     name_muni = as.character(name_muni_final),
     vinculos_ativos = para_numerico_seguro(dados$vinculos_ativos),
+    vinculos_ativos_clt = para_numerico_seguro(dados$vinculos_ativos_clt),
+    soma_remuneracao_media = para_numerico_seguro(dados$soma_remuneracao_media),
+    n_remuneracao_media = para_numerico_seguro(dados$n_remuneracao_media),
     stringsAsFactors = FALSE
   )
 
-  # Consolida eventual multiplicidade de sentinelas ausentes (ex.: "" e NA) na mesma chave.
+  # Consolida eventual multiplicidade de sentinelas ausentes (ex.: "" e NA) na mesma chave,
+  # preservando a média ponderada exata da remuneração mensal.
   preparado |>
     dplyr::group_by(ano, code_state, abbrev_state, code_muni, name_muni) |>
     dplyr::summarise(
       vinculos_ativos = sum(vinculos_ativos),
+      vinculos_ativos_clt = sum(vinculos_ativos_clt),
+      soma_remuneracao_media = sum(soma_remuneracao_media),
+      n_remuneracao_media = sum(n_remuneracao_media),
       .groups = "drop"
     ) |>
     dplyr::mutate(
-      vinculos_ativos = converter_inteiro_seguro(vinculos_ativos, "vinculos_ativos")
+      vinculos_ativos = converter_inteiro_seguro(vinculos_ativos, "vinculos_ativos"),
+      vinculos_ativos_clt = converter_inteiro_seguro(vinculos_ativos_clt, "vinculos_ativos_clt"),
+      n_remuneracao_media = converter_inteiro_seguro(n_remuneracao_media, "n_remuneracao_media"),
+      remuneracao_media = ifelse(
+        n_remuneracao_media > 0L,
+        as.double(soma_remuneracao_media) / as.double(n_remuneracao_media),
+        NA_real_
+      )
     ) |>
     dplyr::arrange(ano, code_state, code_muni) |>
     dplyr::select(dplyr::all_of(colunas_saida))
@@ -394,7 +434,7 @@ validar_rais_estoque <- function(
     stop("Existem linhas duplicadas na chave ano x code_state x code_muni.", call. = FALSE)
   }
 
-  obrigatorias <- setdiff(colunas_saida, c("code_muni", "name_muni"))
+  obrigatorias <- setdiff(colunas_saida, c("code_muni", "name_muni", "remuneracao_media"))
   if (anyNA(dados_finais[obrigatorias])) {
     stop("Campos obrigatórios ausentes (NA) na tabela final.", call. = FALSE)
   }
@@ -440,32 +480,99 @@ validar_rais_estoque <- function(
     stop("Valores negativos ou inválidos em vinculos_ativos.", call. = FALSE)
   }
 
-  # Reconciliação contábil exata dos totais por ano e UF contra a consulta bruta filtrada.
+  if (!is.integer(dados_finais$vinculos_ativos_clt) ||
+      any(!is.finite(dados_finais$vinculos_ativos_clt) | dados_finais$vinculos_ativos_clt < 0L)) {
+    stop("Valores negativos ou inválidos em vinculos_ativos_clt.", call. = FALSE)
+  }
+
+  if (any(dados_finais$vinculos_ativos_clt > dados_finais$vinculos_ativos)) {
+    stop("Estoque celetista (vinculos_ativos_clt) excede vinculos_ativos.", call. = FALSE)
+  }
+
+  tem_remun <- !is.na(dados_finais$remuneracao_media)
+  if (!is.double(dados_finais$remuneracao_media) ||
+      any(tem_remun & (!is.finite(dados_finais$remuneracao_media) | dados_finais$remuneracao_media <= 0)) ||
+      any(dados_finais$vinculos_ativos == 0L & tem_remun)) {
+    stop("Valores inválidos em remuneracao_media.", call. = FALSE)
+  }
+
+  # Reconciliação contábil exata dos totais (total e CLT) por ano e UF e da média ponderada por município.
   brutos_filt <- filtrar_escopo_rais(as.data.frame(dados_brutos, stringsAsFactors = FALSE), ano_inicial = ano_inicial)
   uf_bruta <- normalizar_uf_fonte(brutos_filt$sigla_uf_fonte)
   code_state_bruto <- estados_ibge$code_state[match(uf_bruta, estados_ibge$abbrev_state)]
   cod_bruto <- trimws(as.character(brutos_filt$id_municipio_fonte))
-  muni_valido_bruto <- !codigo_municipio_nao_identificado(cod_bruto, code_state_bruto) &
-    grepl("^[0-9]{6,7}$", cod_bruto)
+  muni_ausente_bruto <- codigo_municipio_nao_identificado(cod_bruto, code_state_bruto)
+  cod_bruto[muni_ausente_bruto] <- NA_character_
+  muni_valido_bruto <- !is.na(cod_bruto) & grepl("^[0-9]{6,7}$", cod_bruto)
   sem_uf_com_muni <- code_state_bruto == 99L & muni_valido_bruto
   code_state_bruto[sem_uf_com_muni] <- as.integer(substr(cod_bruto[sem_uf_com_muni], 1L, 2L))
 
-  esperado <- data.frame(
+  seis_digitos_geobr <- municipios_geobr$code_muni %/% 10L
+  cod_num_bruto <- suppressWarnings(as.integer(cod_bruto))
+  idx_geo_bruto <- rep(NA_integer_, length(cod_num_bruto))
+  eh_7_bruto <- muni_valido_bruto & nchar(cod_bruto) == 7L
+  eh_6_bruto <- muni_valido_bruto & nchar(cod_bruto) == 6L
+  idx_geo_bruto[eh_7_bruto] <- match(cod_num_bruto[eh_7_bruto], municipios_geobr$code_muni)
+  idx_geo_bruto[eh_6_bruto] <- match(cod_num_bruto[eh_6_bruto], seis_digitos_geobr)
+  code_muni_bruto <- ifelse(!is.na(idx_geo_bruto), municipios_geobr$code_muni[idx_geo_bruto], NA_integer_)
+
+  base_bruta <- data.frame(
     ano = converter_inteiro_seguro(brutos_filt$ano, "ano"),
     code_state = as.integer(code_state_bruto),
+    code_muni = as.integer(code_muni_bruto),
     vinculos_ativos = para_numerico_seguro(brutos_filt$vinculos_ativos),
+    vinculos_ativos_clt = para_numerico_seguro(brutos_filt$vinculos_ativos_clt),
+    soma_remuneracao_media = para_numerico_seguro(brutos_filt$soma_remuneracao_media),
+    n_remuneracao_media = para_numerico_seguro(brutos_filt$n_remuneracao_media),
     stringsAsFactors = FALSE
-  ) |>
-    dplyr::group_by(ano, code_state) |>
-    dplyr::summarise(vinculos_fonte = sum(vinculos_ativos), .groups = "drop")
+  )
 
-  obtido <- dados_finais |>
+  esperado_uf <- base_bruta |>
     dplyr::group_by(ano, code_state) |>
-    dplyr::summarise(vinculos_final = sum(as.numeric(vinculos_ativos)), .groups = "drop")
+    dplyr::summarise(
+      vinculos_fonte = sum(vinculos_ativos),
+      vinculos_clt_fonte = sum(vinculos_ativos_clt),
+      .groups = "drop"
+    )
 
-  comparacao <- dplyr::full_join(esperado, obtido, by = c("ano", "code_state"))
-  if (anyNA(comparacao) || any(comparacao$vinculos_fonte != comparacao$vinculos_final)) {
+  obtido_uf <- dados_finais |>
+    dplyr::group_by(ano, code_state) |>
+    dplyr::summarise(
+      vinculos_final = sum(as.numeric(vinculos_ativos)),
+      vinculos_clt_final = sum(as.numeric(vinculos_ativos_clt)),
+      .groups = "drop"
+    )
+
+  comparacao_uf <- dplyr::full_join(esperado_uf, obtido_uf, by = c("ano", "code_state"))
+  if (anyNA(comparacao_uf) ||
+      any(comparacao_uf$vinculos_fonte != comparacao_uf$vinculos_final) ||
+      any(comparacao_uf$vinculos_clt_fonte != comparacao_uf$vinculos_clt_final)) {
     stop("Totais reconciliados por ano/UF divergem da consulta bruta.", call. = FALSE)
+  }
+
+  esperado_remun <- base_bruta |>
+    dplyr::group_by(ano, code_state, code_muni) |>
+    dplyr::summarise(
+      soma_remun = sum(soma_remuneracao_media),
+      n_remun = sum(n_remuneracao_media),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      remun_fonte = ifelse(n_remun > 0, soma_remun / n_remun, NA_real_)
+    )
+
+  comparacao_remun <- dplyr::full_join(
+    esperado_remun[, c("ano", "code_state", "code_muni", "remun_fonte")],
+    dados_finais[, c("ano", "code_state", "code_muni", "remuneracao_media")],
+    by = c("ano", "code_state", "code_muni")
+  )
+  na_dif <- is.na(comparacao_remun$remun_fonte) != is.na(comparacao_remun$remuneracao_media)
+  ambos_ok <- !is.na(comparacao_remun$remun_fonte) & !is.na(comparacao_remun$remuneracao_media)
+  tol_remun <- 1e-9 * pmax(1, abs(comparacao_remun$remun_fonte[ambos_ok]), abs(comparacao_remun$remuneracao_media[ambos_ok]))
+  if (nrow(comparacao_remun) != nrow(dados_finais) ||
+      any(na_dif) ||
+      any(abs(comparacao_remun$remun_fonte[ambos_ok] - comparacao_remun$remuneracao_media[ambos_ok]) > tol_remun)) {
+    stop("Valores reconciliados de remuneracao_media divergem da consulta bruta.", call. = FALSE)
   }
 
   invisible(TRUE)
