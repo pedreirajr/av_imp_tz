@@ -1,3 +1,21 @@
+# -----------------------------------------------------------------------------
+# SENATRAN / RENAVAM — frota de veículos por município e tipo de combustível
+#
+# Raspa as páginas anuais de frota da SENATRAN, baixa a planilha de
+# combustível de cada mês (jan/2014 em diante), casa os nomes dos municípios
+# com o código IBGE e publica o painel como asset da release do repositório.
+#
+# Fonte: https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-Senatran
+# Saída: frota_combustivel_mensal_municipio.parquet (código IBGE × ano × mês,
+#        uma coluna inteira por combustível), gravado em tempdir()
+# Documentação: scripts_dados/docs/frota_combustivel_denatran.md
+#
+# A fonte tem três erros conhecidos, corrigidos na seção "tratamento" (ver
+# "Erros da fonte corrigidos" na documentação). Cada correção só é aplicada
+# depois de confirmar que o erro continua no arquivo; se a SENATRAN tiver
+# corrigido o arquivo, o script para com erro, para a correção ser revista.
+# -----------------------------------------------------------------------------
+
 library(httr)
 library(readxl)
 library(dplyr)
@@ -5,6 +23,7 @@ library(tidyr)
 library(stringi)
 library(jsonlite)
 library(arrow)
+library(geobr)
 library(piggyback)
 # archive é necessário para os meses distribuídos em .zip/.rar (2015/2016)
 
@@ -74,7 +93,14 @@ CROSSWALK <- c(
 )
 
 
-NAO_MUNICIPIO <- c("SEM INFORMACAO", "NAO IDENTIFICADO", "NAO SE APLICA", "SEM COMBUSTIVEL")
+NAO_MUNICIPIO <- c("SEM INFORMACAO", "NAO IDENTIFICADO", "NAO SE APLICA")
+
+# Código fora do geobr 2022 aceito no painel: Fernando de Noronha (PE) é
+# distrito estadual e não está no geobr; nome e UF vêm da API do IBGE.
+FORA_DO_GEOBR <- 2605459L
+
+# Único mês descartado do painel (arquivo da fonte é cópia de jan/2022)
+MES_DESCARTADO <- c(ano = 2021L, mes = 12L)
 
 
 #funções auxiliares
@@ -181,11 +207,13 @@ le_mes <- function(url) {
 }
 
 
-#municípios IBGE 
+#municípios IBGE
 
+# A API do IBGE (nomes atuais) serve só para casar os nomes da SENATRAN com o
+# código; nome e UF do painel vêm do geobr 2022, padrão do projeto.
 mun_ibge <- fromJSON(URL_IBGE, simplifyVector = FALSE)
 ibge <- data.frame(
-  code_muni    = vapply(mun_ibge, function(m) m$id, numeric(1)),
+  code_muni    = vapply(mun_ibge, function(m) as.integer(m$id), integer(1)),
   name_muni    = vapply(mun_ibge, function(m) m$nome, character(1)),
   abbrev_state = vapply(mun_ibge, function(m) m$`regiao-imediata`$`regiao-intermediaria`$UF$sigla, character(1)),
   uf_nome      = vapply(mun_ibge, function(m) m$`regiao-imediata`$`regiao-intermediaria`$UF$nome, character(1))
@@ -195,8 +223,24 @@ stopifnot(!anyDuplicated(ibge$chave))
 
 de_para <- rbind(
   data.frame(chave = ibge$chave, code_muni = ibge$code_muni),
-  data.frame(chave = names(CROSSWALK), code_muni = unname(CROSSWALK))
+  data.frame(chave = names(CROSSWALK), code_muni = as.integer(unname(CROSSWALK)))
 )
+
+referencia <- geobr::lookup_muni(year = 2022, name_muni = "all")
+if (is.null(referencia) || !nrow(referencia)) {
+  stop("Não foi possível obter a referência municipal do geobr.", call. = FALSE)
+}
+referencia <- data.frame(
+  code_muni    = as.integer(referencia$code_muni),
+  name_muni    = referencia$name_muni,
+  abbrev_state = referencia$abbrev_state
+)
+# exceções fora do geobr: nome e UF da API do IBGE
+referencia <- rbind(
+  referencia,
+  ibge[ibge$code_muni %in% FORA_DO_GEOBR, c("code_muni", "name_muni", "abbrev_state")]
+)
+stopifnot(!anyDuplicated(referencia$code_muni))
 
 
 #links 
@@ -205,7 +249,16 @@ message("Listando arquivos nas páginas da SENATRAN...")
 links <- do.call(rbind, lapply(ANO_INICIAL:ANO_FINAL, links_do_ano))
 if (anyNA(links$mes)) stop("Não foi possível identificar o mês de: ",
                            paste(links$url[is.na(links$mes)], collapse = "\n"))
-links <- links[!duplicated(links[, c("ano", "mes")]), ]
+# Dois links no mesmo mês podem ser sinal de que mes_da_url() errou o mês
+# de algum deles: para, em vez de ficar com o primeiro em silêncio.
+dup <- duplicated(links[, c("ano", "mes")]) |
+  duplicated(links[, c("ano", "mes")], fromLast = TRUE)
+if (any(dup)) {
+  stop("Mais de um link para o mesmo mês (conferir mes_da_url()):\n",
+       paste(sprintf("  %d-%02d  %s", links$ano[dup], as.integer(links$mes[dup]), links$url[dup]),
+             collapse = "\n"), call. = FALSE)
+}
+links$mes <- as.integer(links$mes)
 links <- links[order(links$ano, links$mes), ]
 message(sprintf("  %d meses encontrados (%02d/%d a %02d/%d)", nrow(links),
                 links$mes[1], links$ano[1], links$mes[nrow(links)], links$ano[nrow(links)]))
@@ -219,13 +272,28 @@ for (i in seq_len(nrow(links))) {
   x <- le_mes(links$url[i])
   if (is.null(x)) next
   x$ano <- links$ano[i]
-  x$mes <- as.integer(links$mes[i])
+  x$mes <- links$mes[i]
   lista[[i]] <- x
 }
 frota_long <- bind_rows(lista)
 
+# Cobertura: todo mês de jan/ANO_INICIAL até o último publicado precisa ter
+# chegado (le_mes() devolve NULL, com só um warning, quando não lê o arquivo).
+# dez/2021 também precisa chegar, para a checagem da correção abaixo.
+am <- function(ano, mes) as.integer(ano) * 100L + as.integer(mes)
+fmt_am <- function(x) sprintf("%02d/%d", x %% 100L, x %/% 100L)
+ultimo <- am(links$ano[nrow(links)], links$mes[nrow(links)])
+esperados <- with(expand.grid(mes = 1:12, ano = ANO_INICIAL:(ultimo %/% 100L)), am(ano, mes))
+esperados <- esperados[esperados <= ultimo]
+chegaram <- unique(am(frota_long$ano, frota_long$mes))
+faltando <- setdiff(esperados, chegaram)
+if (length(faltando)) {
+  stop("Meses sem dados (link ausente na página ou arquivo não lido): ",
+       paste(fmt_am(sort(faltando)), collapse = ", "), call. = FALSE)
+}
 
-# tratamento 
+
+# tratamento
 
 qtd_num <- suppressWarnings(as.numeric(frota_long$qtd))
 invalidas <- frota_long[is.na(qtd_num), ]
@@ -234,22 +302,56 @@ if (nrow(invalidas)) {
   message(sprintf("  %d linha(s) com quantidade não numérica descartadas, ex.:", nrow(invalidas)))
   print(utils::head(as.data.frame(invalidas), 10))
 }
-
-# correções da fonte (ver cabeçalho)
 frota_long$qtd <- qtd_num
-nov21 <- frota_long$ano == 2021 & frota_long$mes == 11
+frota_long <- filter(frota_long, !is.na(qtd), !is.na(uf), !is.na(municipio))  # linhas de total/em branco
+
+eh_mes <- function(df, ano, mes) df$ano == ano & df$mes == mes
+
+# Correções da fonte (ver "Erros da fonte corrigidos" na documentação).
+# Cada uma confere antes que o erro continua lá; se não continuar, a SENATRAN
+# corrigiu o arquivo e aplicar a correção estragaria um dado bom: o script para.
+
+# nov/2021: todas as quantidades vieram multiplicadas por 10 (todos os valores
+# terminam em 0 e o total nacional passa de 1 bilhão). Corrige dividindo por 10.
+nov21 <- eh_mes(frota_long, 2021L, 11L)
+erro_nov21 <- any(nov21) &&
+  all(frota_long$qtd[nov21] %% 10 == 0) &&
+  sum(frota_long$qtd[nov21]) > 1e9
+if (!erro_nov21) {
+  stop("nov/2021 não tem mais o erro conhecido (valores multiplicados por 10). ",
+       "A SENATRAN pode ter corrigido o arquivo: revisar a correção.", call. = FALSE)
+}
 frota_long$qtd[nov21] <- frota_long$qtd[nov21] / 10
-frota_long <- frota_long[!(frota_long$ano == 2021 & frota_long$mes == 12), ]
+
+# dez/2021: o arquivo publicado é cópia exata do de jan/2022. O mês é descartado.
+cols_cmp <- c("uf", "municipio", "combustivel", "qtd")
+dez21 <- frota_long[eh_mes(frota_long, MES_DESCARTADO[["ano"]], MES_DESCARTADO[["mes"]]), cols_cmp]
+jan22 <- frota_long[eh_mes(frota_long, 2022L, 1L), cols_cmp]
+copia_dez21 <- nrow(dez21) > 0 && nrow(dez21) == nrow(jan22) &&
+  nrow(dplyr::setdiff(dez21, jan22)) == 0
+if (!copia_dez21) {
+  stop("dez/2021 não é mais cópia de jan/2022. ",
+       "A SENATRAN pode ter corrigido o arquivo: revisar o descarte do mês.", call. = FALSE)
+}
+frota_long <- frota_long[!eh_mes(frota_long, MES_DESCARTADO[["ano"]], MES_DESCARTADO[["mes"]]), ]
+
+# jan/2018: a categoria "Sem Informação" veio rotulada como "SEM COMBUSTIVEL".
+# Em qualquer outro mês, esse rótulo é caso novo e precisa ser olhado.
+frota_long$combustivel <- nome_coluna(frota_long$combustivel)
+sem_comb <- frota_long$combustivel %in% "sem_combustivel"
+jan18 <- eh_mes(frota_long, 2018L, 1L)
+if (any(sem_comb & !jan18)) {
+  stop("Categoria \"SEM COMBUSTIVEL\" fora de jan/2018, em: ",
+       paste(fmt_am(sort(unique(am(frota_long$ano, frota_long$mes)[sem_comb & !jan18]))),
+             collapse = ", "), call. = FALSE)
+}
+frota_long$combustivel[which(sem_comb & jan18)] <- "sem_informacao"
 
 frota_long <- frota_long |>
-  filter(!is.na(qtd), !is.na(uf), !is.na(municipio)) |>   # linhas de total/em branco
   mutate(
     uf_n  = normaliza(uf),
     mun_n = normaliza(municipio),
-    chave = paste(uf_n, mun_n, sep = "|"),
-    combustivel = nome_coluna(combustivel),
-    # jan/2018: "Sem Informação" veio rotulado como "SEM COMBUSTIVEL"
-    combustivel = ifelse(combustivel == "sem_combustivel", "sem_informacao", combustivel)
+    chave = paste(uf_n, mun_n, sep = "|")
   ) |>
   filter(!(uf_n %in% NAO_MUNICIPIO), !(mun_n %in% NAO_MUNICIPIO)) |>
   left_join(de_para, by = "chave")
@@ -261,15 +363,39 @@ if (length(sem_codigo)) {
                length(sem_codigo), paste(sem_codigo, collapse = "\n")), call. = FALSE)
 }
 
-frota_wide <- frota_long |>
-  filter(!is.na(code_muni)) |>
+frota_agreg <- frota_long |>
   group_by(code_muni, ano, mes, combustivel) |>
-  summarise(qtd = sum(qtd), .groups = "drop") |>
-  pivot_wider(names_from = combustivel, values_from = qtd, values_fill = 0) |>
-  left_join(ibge[, c("code_muni", "name_muni", "abbrev_state")], by = "code_muni") |>
+  summarise(qtd = sum(qtd), .groups = "drop")
+
+# quantidades de veículos como inteiro: só converte se não houver fração
+# (a divisão de nov/2021 é exata, porque todos os valores terminam em 0)
+if (any(frota_agreg$qtd != round(frota_agreg$qtd))) {
+  stop("Quantidade de veículos não inteira após o tratamento.", call. = FALSE)
+}
+frota_agreg$qtd <- as.integer(frota_agreg$qtd)
+if (anyNA(frota_agreg$qtd)) stop("Quantidade acima do limite de inteiro.", call. = FALSE)
+
+# todo code_muni no geobr 2022, salvo as exceções de FORA_DO_GEOBR
+fora_geobr <- setdiff(unique(frota_agreg$code_muni), referencia$code_muni)
+if (length(fora_geobr)) {
+  stop("code_muni fora do geobr 2022: ", paste(fora_geobr, collapse = ", "), call. = FALSE)
+}
+
+frota_wide <- frota_agreg |>
+  pivot_wider(names_from = combustivel, values_from = qtd, values_fill = 0L) |>
+  left_join(referencia, by = "code_muni") |>
   relocate(code_muni, name_muni, abbrev_state, ano, mes) |>
-  mutate(code_muni = as.character(code_muni)) |>
   arrange(code_muni, ano, mes)
+
+# cobertura do painel final: todos os meses esperados, menos o descartado
+meses_painel <- unique(am(frota_wide$ano, frota_wide$mes))
+esperados_painel <- setdiff(esperados, am(MES_DESCARTADO[["ano"]], MES_DESCARTADO[["mes"]]))
+if (!setequal(meses_painel, esperados_painel)) {
+  stop("Meses do painel não conferem. Faltando: ",
+       paste(fmt_am(sort(setdiff(esperados_painel, meses_painel))), collapse = ", "),
+       " | Sobrando: ", paste(fmt_am(sort(setdiff(meses_painel, esperados_painel))), collapse = ", "),
+       call. = FALSE)
+}
 
 # colunas de combustível em ordem alfabética, depois das identificadoras
 id_cols <- c("code_muni", "name_muni", "abbrev_state", "ano", "mes")
