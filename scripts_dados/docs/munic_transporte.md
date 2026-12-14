@@ -32,7 +32,7 @@ Nada é gravado no repositório: o Git guarda apenas o código, e os dados vivem
 
 Das edições publicadas no FTP de 2011 a 2025, **só essas quatro trazem o módulo de Transporte**. A pesquisa aplica blocos temáticos em rodízio, então nem todo ano traz todos os temas. A edição de 2025 já está no FTP, mas não tem transporte.
 
-A edição de 2012 tem a aba "Transporte", com 27 variáveis (`A143` a `A169`) para 5.565 municípios: órgão gestor, conselho, fundo, plano municipal, serviços de transporte e ônibus intramunicipal e intermunicipal. Os códigos seguem a numeração sequencial do questionário daquele ano (`A###`), e não o padrão `MtraNN` adotado a partir de 2017, por isso não há correspondência direta de códigos entre 2012 e as demais edições.
+A edição de 2012 tem a aba "Transporte", com 27 variáveis (`A143` a `A169`) para 5.565 municípios, segundo a revisão do PR (ainda não conferido numa execução do script): órgão gestor, conselho, fundo, plano municipal, serviços de transporte e ônibus intramunicipal e intermunicipal. Os códigos seguem a numeração sequencial do questionário daquele ano (`A###`), e não o padrão `MtraNN` adotado a partir de 2017, por isso não há correspondência direta de códigos entre 2012 e as demais edições.
 
 ---
 
@@ -134,7 +134,7 @@ O dicionário não é publicado na release: fica em `scripts_dados/dics/munic_tr
 
 ### `munic_transporte.parquet`
 
-Aproximadamente 1,45 milhão de linhas (4 edições × cerca de 5.570 municípios × 27 a 96 variáveis).
+1.297.810 linhas nas edições de 2017, 2020 e 2024, mais as de 2012 (a conferir na primeira execução com essa edição).
 
 | Coluna | Tipo | Descrição |
 |---|---|---|
@@ -167,7 +167,7 @@ O significado de cada código está nas tabelas por edição de `scripts_dados/d
 - **Atributos do município variam por edição.** A planilha de 2017 traz apenas o código do município; 2020 acrescenta UF, nome, faixa populacional e região; 2024 acrescenta também a população. Como essa informação não é uniforme, o painel guarda apenas `code_muni` — nome e UF devem vir do diretório de municípios ou do `geobr`.
 - **Cobertura temporal esparsa.** Quatro pontos no tempo (2012, 2017, 2020, 2024), não uma série anual.
 - **Não resposta não é resposta válida.** Em 2020, 90 municípios responderam `Recusa` em todo o módulo (6.930 linhas); em 2024, foram 7 municípios (672 linhas). `Não informou` aparece 100 vezes em 2017, 1.133 em 2020 e 1.453 em 2024. Os 70 `NA` estão todos em `MTRA192` de 2017. Esses casos devem sair do denominador em contagens e proporções.
-- **Municípios diferentes do `geobr`.** Fernando de Noronha (2605459), distrito estadual, está nos dados e não no `geobr`. Boa Esperança do Norte (5101837) está no `geobr` e não aparece em nenhuma edição. Em 2012 faltam também os cinco municípios instalados em 2013 (1504752, 4212650, 4220000, 4314548 e 5006275).
+- **Municípios diferentes do `geobr`.** Fernando de Noronha (2605459), distrito estadual, está nos dados e não no `geobr`. Boa Esperança do Norte (5101837) está no `geobr` e não aparece em nenhuma edição. Em 2012 devem faltar também os cinco municípios instalados em 2013 (1504752, 4212650, 4220000, 4314548 e 5006275), a confirmar na primeira execução com essa edição.
 
 ---
 

@@ -8,13 +8,13 @@
 - **Nível da tabela:** ano × município × variável
 - **Chave única:** `ano`, `code_muni`, `variavel`
 - **Recorte temporal:** edições de 2012, 2017, 2020 e 2024, as únicas a partir de 2010 com módulo de Transporte
-- **Abrangência geográfica:** todos os municípios de cada edição (5.565 em 2012; 5.570 em 2017, 2020 e 2024), com duas diferenças em relação ao `geobr`:
+- **Abrangência geográfica:** todos os municípios de cada edição (5.570 em 2017, 2020 e 2024, conferidos no arquivo publicado; 5.565 em 2012, segundo a revisão do PR, ainda não conferido numa execução do script), com duas diferenças em relação ao `geobr`:
   - **Fernando de Noronha (PE, 2605459)** está nos dados de todas as edições, mas não está no `geobr`, porque é distrito estadual;
   - **Boa Esperança do Norte (MT, 5101837)** está no `geobr`, mas não aparece em nenhuma edição, porque foi instalado depois da última.
-  - Em 2012 faltam ainda os cinco municípios instalados em 2013: Mojuí dos Campos (PA, 1504752), Pescaria Brava (SC, 4212650), Balneário Rincão (SC, 4220000), Pinto Bandeira (RS, 4314548) e Paraíso das Águas (MS, 5006275).
+  - Em 2012 devem faltar ainda os cinco municípios instalados em 2013 (a confirmar na primeira execução com 2012; a checagem do script para se a lista não bater): Mojuí dos Campos (PA, 1504752), Pescaria Brava (SC, 4212650), Balneário Rincão (SC, 4220000), Pinto Bandeira (RS, 4314548) e Paraíso das Águas (MS, 5006275).
 - **Fonte:** IBGE, Pesquisa de Informações Básicas Municipais, bases completas do FTP
 
-Linhas por edição: 150.255 em 2012 (27 variáveis, A143 a A169), 334.200 em 2017 (60 variáveis), 428.890 em 2020 (77 variáveis) e 534.720 em 2024 (96 variáveis).
+Linhas por edição, conferidas no `munic_transporte.parquet` publicado em 14/11/2026: 334.200 em 2017 (60 variáveis), 428.890 em 2020 (77 variáveis) e 534.720 em 2024 (96 variáveis). Para 2012 (27 variáveis, `A143` a `A169`), o número de linhas ainda não foi conferido: preencher após a primeira execução com essa edição.
 
 ## Colunas de `munic_transporte.parquet`
 
