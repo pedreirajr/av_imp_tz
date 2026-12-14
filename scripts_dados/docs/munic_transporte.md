@@ -13,7 +13,7 @@ Script de extração do bloco de Transporte da **Pesquisa de Informações Bási
 2. Localiza, em cada planilha, a aba de transporte e a aba de dicionário.
 3. Extrai as variáveis de transporte (`MtraNN` em 2017, 2020 e 2024; `A143` a `A169` em 2012) e as converte para formato longo, com `ano` e `code_muni` inteiros.
 4. Monta o dicionário `código → descrição` de cada edição, recuperando os níveis-pai de cada quesito.
-5. Confere o resultado e **para com erro** se algo não bater: chave sem duplicatas, municípios conferidos com o `geobr` (com as exceções documentadas), número de municípios de cada edição e variáveis dos dados iguais às do dicionário.
+5. Confere o resultado e **para com erro** se algo não bater: chave sem duplicatas, municípios conferidos com o `geobr` (com as exceções documentadas), número de municípios de cada edição, variáveis dos dados iguais às do dicionário e nenhuma descrição repetida dentro da mesma edição.
 6. Grava as tabelas do dicionário em Markdown em `tempdir()`, para atualizar o `.md` do dicionário.
 7. Grava o Parquet em pasta temporária, publica na release e apaga os temporários.
 
@@ -82,7 +82,7 @@ Se as edições fossem empilhadas numa tabela larga, com uma coluna por código,
 
 ```r
 install.packages(c("readxl", "dplyr", "tidyr", "purrr", "stringr", "tibble",
-                   "arrow", "geobr", "piggyback"))
+                   "arrow", "geobr", "piggyback", "gitcreds"))
 ```
 
 ### Token do GitHub

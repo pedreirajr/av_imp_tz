@@ -65,7 +65,6 @@ dir.create(dir_tmp, recursive = TRUE, showWarnings = FALSE)
 # -----------------------------------------------------------------------------
 # 1. Fontes (FTP oficial do IBGE)
 #    padrao: expressão que identifica as colunas de transporte na aba
-#    n_muni: municípios esperados na edição (ver checagens, seção 6)
 # -----------------------------------------------------------------------------
 fontes <- tibble::tribble(
   ~ano,  ~padrao,       ~url,
@@ -325,6 +324,20 @@ if (anyNA(dicionario$descricao) || any(dicionario$descricao == "")) {
   stop("Há variáveis sem descrição no dicionário.")
 }
 message("Variáveis dos dados e do dicionário conferem em todas as edições.")
+
+# (v) nenhuma descrição repetida dentro da mesma edição. Descrição repetida é
+# sinal de que o nível-pai do quesito se perdeu (era o caso de MTRA192 e
+# MTRA193, ambos "Concedida através de licitação", e dos "Outros").
+desc_repetidas <- dicionario |>
+  group_by(ano, descricao) |>
+  filter(n() > 1) |>
+  summarise(variaveis = paste(variavel, collapse = ", "), .groups = "drop")
+if (nrow(desc_repetidas) > 0) {
+  stop("Descrições repetidas no dicionário (nível-pai perdido?):\n",
+       paste0("  ", desc_repetidas$ano, " | ", desc_repetidas$variaveis,
+              " | ", desc_repetidas$descricao, collapse = "\n"))
+}
+message("Nenhuma descrição repetida no dicionário.")
 
 
 # -----------------------------------------------------------------------------
