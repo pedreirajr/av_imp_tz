@@ -1,0 +1,971 @@
+Temas disponíveis,...2,...3,...4,variável
+NA,NA,NA,NA,NA
+1. RECURSOS HUMANOS POR VÍNCULO,NA,NA,NA,título link
+2. HABITAÇÃO,NA,NA,NA,título link
+3. TRANSPORTE,NA,NA,NA,título link
+4. AGROPECUÁRIA,NA,NA,NA,título link
+5. MEIO AMBIENTE,NA,NA,NA,título link
+6. GESTÃO DE RISCOS E DE DESASTRES,NA,NA,NA,título link
+7. COVID-19,NA,NA,NA,NA
+8. VARIÁVEIS EXTERNAS,NA,NA,NA,título link
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais - 2020",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+Código do município,NA,NA,NA,CodMun
+Unidade da Federação,NA,NA,NA,UF
+Código da Unidade da Federação,NA,NA,NA,Cod UF
+Nome Município,NA,NA,NA,Mun
+Faixa populção,NA,NA,NA,Faixa_pop
+Região,NA,NA,NA,Regiao
+NA,NA,NA,NA,NA
+1. RECURSOS HUMANOS POR VÍNCULO,NA,NA,NA,NA
+1.1 Composição do quadro de pessoal da administração direta,NA,NA,NA,subtítulo link
+1.2 Composição do quadro de pessoal da administração indireta,NA,NA,NA,subtítulo link
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais - 2020",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+1. RECURSOS HUMANOS POR VÍNCULO,NA,NA,NA,NA
+1.1 Composição do quadro de pessoal da administração direta,NA,NA,NA,NA
+NA,Estatutários,NA,NA,MREH0111
+NA,Celetistas,NA,NA,MREH0112
+NA,Somente comissionados,NA,NA,MREH0113
+NA,Estagiários,NA,NA,MREH0114
+NA,Sem vínculo permanente,NA,NA,MREH0115
+Total¹,NA,NA,NA,MREH0116
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+(1) Inclusive os sem declaração de vínculo.,NA,NA,NA,NA
+"(*) Não soube informar - sabe que existe, mas não soube informar.",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+1.2 Composição do quadro de pessoal da administração indireta,NA,NA,NA,NA
+Administração indireta - existência,NA,NA,NA,MREH02
+NA,NA,Estatutários,NA,MREH0311
+NA,NA,Celetistas,NA,MREH0312
+NA,NA,Somente comissionados,NA,MREH0313
+NA,NA,Estagiários,NA,MREH0314
+NA,NA,Sem vínculo permanente,NA,MREH0315
+NA,Total¹,NA,NA,MREH0316
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+(1) Inclusive os sem declaração de vínculo.,NA,NA,NA,NA
+"(*) Não soube informar - sabe que existe, mas não soube informar.",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+2. HABITAÇÃO,NA,NA,NA,NA
+2.1 Órgão gestor e plano municipal de habitação,NA,NA,NA,subtítulo link
+2.2 Conselho e fundo municipal de habitação,NA,NA,NA,subtítulo link
+2.3 Cadastro de famílias interessadas em programas habitacionais,NA,NA,NA,subtítulo link
+"2.4 Favelas, cortiços e loteamentos irregulares",NA,NA,NA,subtítulo link
+2.5 Programas ou ações na área de habitação,NA,NA,NA,subtítulo link
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+2. HABITAÇÃO,NA,NA,NA,NA
+2.1 Órgão gestor e plano municipal de habitação,NA,NA,NA,NA
+Caracterização do órgão gestor,NA,NA,NA,MHAB01
+Sexo do(a) titular do órgão gestor,NA,NA,NA,MHAB03
+Idade do(a) titular do órgão gestor,NA,NA,NA,MHAB04
+Cor/raça do(a) titular do órgão gestor,NA,NA,NA,MHAB05
+NA,Foi respondido pelo próprio titular do órgão gestor,NA,NA,MHAB051
+Escolaridade do(a) titular do órgão gestor,NA,NA,NA,MHAB06
+NA,NA,NA,NA,NA
+Plano Municipal de Habitação - existência,NA,NA,NA,MHAB07
+NA,O Plano Municipal de Habitação é articulado ao Plano Diretor,NA,NA,MHAB071
+NA,Aspectos do Plano Municipal de Habitação,NA,NA,NA
+NA,NA,Integrar as ações em habitação com as demais políticas urbanas e sociais de forma a garantir o direito à habitação como direito à cidade,NA,MHAB081
+NA,NA,Garantir o melhor aproveitamento da infraestrutura instalada e das edificações existentes,NA,MHAB082
+NA,NA,"Promover a urbanização e recuperação física de favelas e loteamentos precários, bem como a regularização fundiária desses assentamentos e a melhoria das moradias existentes",NA,MHAB083
+NA,NA,"Garantir, no caso de necessidade de remoção de área de risco ou por necessidade de obra de urbanização, o atendimento habitacional das famílias a serem removidas",NA,MHAB084
+NA,NA,Coibir novas ocupações por assentamentos habitacionais nas áreas inadequadas para essa finalidade,NA,MHAB085
+NA,NA,Produção de novas unidades habitacionais de interesse social,NA,MHAB086
+NA,NA,"Articular as instâncias municipal, estadual e federal de política e financiamento habitacional, visando a otimização dos recursos disponíveis",NA,MHAB087
+NA,NA,Priorizar ações nas áreas de risco,NA,MHAB088
+NA,NA,Outros,NA,MHAB089
+NA,NA,NA,NA,NA
+O município realizou alguma Conferência Municipal de Habitação nos últimos 4 anos,NA,NA,NA,MHAB09
+NA,Foram consideradas como elementos de referência para a elaboração e desenvolvimento do Plano Municipal de Habitação as deliberações das conferências realizadas,NA,NA,MHAB091
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+"(2) Sem gestor - apesar de ter estrutura para a política, no momento da coleta da informação não tinha gestor nomeado.",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+2.2 Conselho e Fundo municipal de habitação,NA,NA,NA,NA
+Conselho Municipal de Habitação - existência,NA,NA,NA,MHAB10
+NA,Ano de criação,NA,NA,MHAB101b
+NA,Formação do conselho,NA,NA,MHAB102
+NA,Caráter do conselho,NA,NA,NA
+NA,NA,Consultivo,NA,MHAB111
+NA,NA,Deliberativo,NA,MHAB112
+NA,NA,Normativo,NA,MHAB113
+NA,NA,Fiscalizador,NA,MHAB114
+NA,Quantidade de reuniões realizadas nos últimos 12 meses,NA,NA,MHAB12
+NA,Número de conselheiros (titulares e suplentes),NA,NA,MHAB13
+NA,Capacitação dos membros,NA,NA,NA
+NA,NA,Periodicamente,NA,MHAB141
+NA,NA,Ocasionalmente,NA,MHAB142
+NA,NA,Não realiza,NA,MHAB143
+NA,Município disponibiliza infraestrutura,NA,NA,MHAB15
+NA,NA,Sala,NA,MHAB1511
+NA,NA,Computador,NA,MHAB1512
+NA,NA,Impressora,NA,MHAB1513
+NA,NA,Acesso à internet,NA,MHAB1514
+NA,NA,Veículo,NA,MHAB1515
+NA,NA,Telefone,NA,MHAB1516
+NA,NA,Diárias,NA,MHAB1517
+NA,NA,Dotação orçamentária própria,NA,MHAB1518
+NA,NA,NA,NA,NA
+Fundo Municipal de Habitação - existência,NA,NA,NA,MHAB16
+NA,O conselho gestor do Fundo é o Conselho Municipal de Habitação,NA,NA,MHAB161
+NA,O fundo reúne todos os recursos orçamentários e de outras fontes destinados aos programas habitacionais,NA,NA,MHAB17
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+2.3 Cadastro de famílias interessadas em programas habitacionais,NA,NA,NA,NA
+Cadastro ou levantamento de famílias interessadas em programas habitacionais - existência,NA,NA,NA,MHAB18
+NA,Em que ano foi realizado,NA,NA,MHAB181
+NA,O cadastro é informatizado,NA,NA,MHAB182
+NA,O cadastro inclui a natureza do benefício habitacional pretendido pelas famílias,NA,NA,MHAB183
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+"2.4 Favelas, cortiços e loteamentos irregulares",NA,NA,NA,NA
+Existem no município,NA,NA,NA,NA
+NA,"Favelas, mocambos, palafitas ou assemelhados",NA,NA,MHAB191
+NA,"Cortiços, casas de cômodos ou cabeças-de-porco",NA,NA,MHAB192
+NA,Loteamentos irregulares e/ou clandestinos,NA,NA,MHAB193
+NA,Ocupações de terrenos ou prédios por movimentos de moradia,NA,NA,MHAB194
+NA,Nenhum dos itens,NA,NA,MHAB195
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+2.5 Programas ou ações na área de habitação,NA,NA,NA,NA
+"Foram realizados pela prefeitura, no ano de 2018 e/ou 2019, programas ou ações de",NA,NA,NA,NA
+NA,Construção de unidades habitacionais,NA,NA,MHAB201
+NA,Aquisição de unidades habitacionais,NA,NA,MHAB202
+NA,Melhoria de unidades habitacionais,NA,NA,MHAB203
+NA,Oferta de material de construção,NA,NA,MHAB204
+NA,Oferta de lotes,NA,NA,MHAB205
+NA,Regularização fundiária,NA,NA,MHAB206
+NA,Urbanização de assentamentos,NA,NA,MHAB207
+NA,Nenhum dos programas ou ações,NA,NA,MHAB208
+A prefeitura tem algum programa que conceda o benefício do aluguel social,NA,NA,NA,MHAB21
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+3. TRANSPORTE,NA,NA,NA,NA
+3.1 Órgão gestor e Plano Municipal de Transporte,NA,NA,NA,subtítulo link
+3.2 Conselho e Fundo Municipal de Transporte,NA,NA,NA,subtítulo link
+3.3 Serviços de transporte,NA,NA,NA,subtítulo link
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+3. TRANSPORTE,NA,NA,NA,NA
+3.1 Órgão gestor e Plano Municipal de Transporte,NA,NA,NA,NA
+Caracterização do órgão gestor,NA,NA,NA,MTRA01
+Sexo do(a) titular do órgão gestor,NA,NA,NA,MTRA03
+Idade do(a) titular do órgão gestor,NA,NA,NA,MTRA04
+Cor/raça do(a) titular do órgão gestor,NA,NA,NA,MTRA05
+NA,Foi respondido pelo próprio titular do órgão gestor,NA,NA,MTRA051
+Escolaridade do(a) titular do órgão gestor,NA,NA,NA,MTRA06
+NA,NA,NA,NA,NA
+Plano Municipal de Transporte - existência,NA,NA,NA,MTRA07
+NA,Aspectos do Plano Municipal de Transporte,NA,NA,NA
+NA,NA,A política de circulação viária e de transportes do município,NA,MTRA081
+NA,NA,"A estrutura e a forma de organização do sistema de transporte de passageiros, bem como suas regras básicas de funcionamento",NA,MTRA082
+NA,NA,A política tarifária,NA,MTRA083
+NA,NA,"A estrutura, a forma de organização e as normas de utilização do espaço viário de uso público",NA,MTRA084
+NA,NA,O uso pelo pedestre e pelo ciclista do espaço viário de uso público,NA,MTRA085
+NA,NA,A inclusão de pessoas com deficiência na rede viária e no sistema de transporte,NA,MTRA086
+NA,NA,Outros,NA,MTRA087
+NA,NA,NA,NA,NA
+O município realizou alguma Conferência Municipal de Transporte nos últimos 4 anos,NA,NA,NA,MTRA09
+NA,Foram consideradas como elementos de referência para a elaboração e desenvolvimento do Plano Municipal de Transporte as deliberações das conferências realizadas,NA,NA,MTRA091
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+"(2) Sem gestor - apesar de ter estrutura para a política, no momento da coleta da informação não tinha gestor nomeado.",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+3.2 Conselho e Fundo municipal de transporte,NA,NA,NA,NA
+Conselho Municipal de Transporte - existência,NA,NA,NA,MTRA10
+NA,Ano de criação,NA,NA,MTRA101b
+NA,Formação do conselho,NA,NA,MTRA102
+NA,Caráter do conselho,NA,NA,NA
+NA,NA,Consultivo,NA,MTRA111
+NA,NA,Deliberativo,NA,MTRA112
+NA,NA,Normativo,NA,MTRA113
+NA,NA,Fiscalizador,NA,MTRA114
+NA,Quantidade de reuniões realizadas nos últimos 12 meses,NA,NA,MTRA12
+NA,Número de conselheiros (titulares e suplentes),NA,NA,MTRA13
+NA,Capacitação dos membros,NA,NA,NA
+NA,NA,Periodicamente,NA,MTRA141
+NA,NA,Ocasionalmente,NA,MTRA142
+NA,NA,Não realiza,NA,MTRA143
+NA,Município disponibiliza infraestrutura,NA,NA,MTRA15
+NA,NA,Sala,NA,MTRA1511
+NA,NA,Computador,NA,MTRA1512
+NA,NA,Impressora,NA,MTRA1513
+NA,NA,Acesso à internet,NA,MTRA1514
+NA,NA,Veículo,NA,MTRA1515
+NA,NA,Telefone,NA,MTRA1516
+NA,NA,Diárias,NA,MTRA1517
+NA,NA,Dotação orçamentária própria,NA,MTRA1518
+NA,NA,NA,NA,NA
+Fundo Municipal de Transporte - existência,NA,NA,NA,MTRA16
+NA,O conselho gestor do Fundo é o Conselho Municipal de Transporte,NA,NA,MTRA161
+NA,O fundo tem financiado ações e projetos para questões do transporte nos últimos 12 meses,NA,NA,MTRA17
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+"(*) Não soube informar - sabe que existe, mas não soube informar.",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+3.3 Serviços de transporte,NA,NA,NA,NA
+Serviços regulares de transporte de passageiros existentes no município,NA,NA,NA,NA
+NA,Barco,NA,NA,MTRA181
+NA,Metrô,NA,NA,MTRA182
+NA,Mototáxi,NA,NA,MTRA183
+NA,Táxi,NA,NA,MTRA184
+NA,Trem,NA,NA,MTRA185
+NA,Van,NA,NA,MTRA186
+NA,Avião,NA,NA,MTRA187
+NA,"Serviço por aplicativo (Uber, Cabify, 99Taxi e outros)",NA,NA,MTRA188
+NA,Nenhum dos relacionados,NA,NA,MTRA189
+NA,NA,NA,NA,NA
+Transporte coletivo por ônibus intramunicipal,NA,NA,NA,MTRA19
+NA,Tipo de regulamentação,NA,NA,NA
+NA,NA,Concessão,NA,MTRA1911
+NA,NA,NA,Concedida através de licitação,MTRA192
+NA,NA,Permissão,NA,MTRA1912
+NA,NA,NA,Concedida através de licitação,MTRA193
+NA,NA,Autorização,NA,MTRA1913
+NA,NA,Serviço prestado diretamente pela prefeitura,NA,MTRA1914
+NA,NA,Não regulamentado,NA,MTRA1915
+NA,Passageiros que possuem isenção formal da tarifa de ônibus,NA,NA,NA
+NA,NA,Maiores de 60/65 anos,NA,MTRA201
+NA,NA,Estudantes da rede pública,NA,MTRA202
+NA,NA,Estudantes da rede privada,NA,MTRA203
+NA,NA,Carteiros,NA,MTRA204
+NA,NA,Pessoas com deficiência,NA,MTRA205
+NA,NA,Policiais,NA,MTRA206
+NA,NA,Professores,NA,MTRA207
+NA,NA,Crianças menores de 5 anos,NA,MTRA208
+NA,NA,Outros,NA,MTRA209
+NA,NA,Toda a população,NA,MTRA2010
+NA,NA,Nenhum passageiro,NA,MTRA2011
+NA,Frota de ônibus municipais adaptada para pessoas com deficiência ou mobilidade reduzida,NA,NA,MTRA21
+NA,Tipo de adaptação adotada para o embarque e desembarque,NA,NA,NA
+NA,NA,Piso baixo,NA,MTRA221
+NA,NA,Piso alto com acesso realizado por plataforma de embarque/desembarque,NA,MTRA222
+NA,NA,Piso alto equipado com plataforma elevatória veicular,NA,MTRA223
+NA,NA,Não sabe,NA,MTRA224
+NA,NA,NA,NA,NA
+Transporte coletivo por ônibus intermunicipal,NA,NA,NA,MTRA23
+NA,"Este transporte coletivo atende também ao deslocamento entre bairros, distritos, localidades dentro do município",NA,NA,MTRA231
+NA,NA,NA,NA,NA
+Ciclovia no município,NA,NA,NA,MTRA24
+Bicicletário no município,NA,NA,NA,MTRA25
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+4. AGROPECUÁRIA,NA,NA,NA,NA
+4.1 Órgão gestor da política agropecuária,NA,NA,NA,subtítulo link
+4.2 Conselho Municipal de Desenvolvimento Rural,NA,NA,NA,subtítulo link
+4.3 Programas ou ações no setor agropecuário,NA,NA,NA,subtítulo link
+4.4 Programas para agroindústria e promoção e apoio a festividades e premiação,NA,NA,NA,subtítulo link
+4.5 Apoio às atividades agropecuárias,NA,NA,NA,subtítulo link
+4.6 Apoio ao associativismo,NA,NA,NA,subtítulo link
+4.7 Infraestrutura,NA,NA,NA,subtítulo link
+"4.8 Programa ou ação de aquisição de produtos e vacinação de rebanho, Serviço de Inspeção Municipal (SIM) e abatedouros",NA,NA,NA,subtítulo link
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+4. AGROPECUÁRIA,NA,NA,NA,NA
+4.1 Órgão gestor da política agropecuária,NA,NA,NA,NA
+Caracterização do órgão gestor,NA,NA,NA,MAGR01
+Sexo do(a) titular do órgão gestor,NA,NA,NA,MAGR03
+Idade do(a) titular do órgão gestor,NA,NA,NA,MAGR04
+Cor/raça do(a) titular do órgão gestor,NA,NA,NA,MAGR05
+NA,Foi respondido pelo próprio titular do órgão gestor,NA,NA,MAGR051
+Escolaridade do(a) titular do órgão gestor,NA,NA,NA,MAGR06
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+"(2) Sem gestor - apesar de ter estrutura para a política, no momento da coleta da informação não tinha gestor nomeado.",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+4.2 Conselho Municipal de Desenvolvimento Rural,NA,NA,NA,NA
+Conselho Municipal de Desenvolvimento Rural - existência,NA,NA,NA,MAGR07
+NA,Ano de criação,NA,NA,MAGR071
+NA,Formação do conselho,NA,NA,MAGR072
+NA,Caráter do conselho,NA,NA,NA
+NA,NA,Consultivo,NA,MAGR081
+NA,NA,Deliberativo,NA,MAGR082
+NA,NA,Normativo,NA,MAGR083
+NA,NA,Fiscalizador,NA,MAGR084
+NA,Quantidade de reuniões realizadas nos últimos 12 meses,NA,NA,MAGR09
+NA,Número de conselheiros (titulares e suplentes),NA,NA,MAGR10
+NA,Capacitação dos membros,NA,NA,NA
+NA,NA,Periodicamente,NA,MAGR111
+NA,NA,Ocasionalmente,NA,MAGR112
+NA,NA,Não realiza,NA,MAGR113
+NA,Município disponibiliza infraestrutura,NA,NA,MAGR12
+NA,NA,Sala,NA,MAGR1211
+NA,NA,Computador,NA,MAGR1212
+NA,NA,Impressora,NA,MAGR1213
+NA,NA,Acesso à internet,NA,MAGR1214
+NA,NA,Veículo,NA,MAGR1215
+NA,NA,Telefone,NA,MAGR1216
+NA,NA,Diárias,NA,MAGR1217
+NA,NA,Dotação orçamentária própria,NA,MAGR1218
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+4.3 Programas ou ações no setor agropecuário,NA,NA,NA,NA
+Programa ou ação de acesso facilitado aos produtores agropecuários desenvolvido pela prefeitura,NA,NA,NA,NA
+NA,Sementes,NA,NA,MAGR131
+NA,NA,Forma de acesso,NA,NA
+NA,NA,NA,Distribuição gratuita,MAGR13111
+NA,NA,NA,Mais baratas,MAGR13112
+NA,NA,NA,"A preço de mercado, porém financiadas",MAGR13113
+NA,NA,NA,Outra forma,MAGR13114
+NA,Mudas,NA,NA,MAGR132
+NA,NA,Forma de acesso,NA,NA
+NA,NA,NA,Distribuição gratuita,MAGR13211
+NA,NA,NA,Mais baratas,MAGR13212
+NA,NA,NA,"A preço de mercado, porém financiadas",MAGR13213
+NA,NA,NA,Outra forma,MAGR13214
+NA,Adubos,NA,NA,MAGR133
+NA,NA,Forma de acesso,NA,NA
+NA,NA,NA,Distribuição gratuita,MAGR13311
+NA,NA,NA,Mais baratas,MAGR13312
+NA,NA,NA,"A preço de mercado, porém financiadas",MAGR13313
+NA,NA,NA,Outra forma,MAGR13314
+NA,Ração ou forragem,NA,NA,MAGR134
+NA,NA,Forma de acesso,NA,NA
+NA,NA,NA,Distribuição gratuita,MAGR13411
+NA,NA,NA,Mais baratas,MAGR13412
+NA,NA,NA,"A preço de mercado, porém financiadas",MAGR13413
+NA,NA,NA,Outra forma,MAGR13414
+NA,Alevinos,NA,NA,MAGR135
+NA,NA,Forma de acesso,NA,NA
+NA,NA,NA,Distribuição gratuita,MAGR13511
+NA,NA,NA,Mais baratas,MAGR13512
+NA,NA,NA,"A preço de mercado, porém financiadas",MAGR13513
+NA,NA,NA,Outra forma,MAGR13514
+NA,Outros insumos,NA,NA,MAGR136
+NA,NA,NA,NA,NA
+Programa ou ação para disponibilizar maquinário aos produtores agropecuários desenvolvido pela prefeitura,NA,NA,NA,NA
+NA,Cessão temporária gratuita,NA,NA,MAGR141
+NA,Aluguel,NA,NA,MAGR142
+NA,Outro,NA,NA,MAGR143
+NA,Nenhum programa ou ação,NA,NA,MAGR144
+NA,NA,NA,NA,NA
+A prefeitura desenvolve programa ou ação de estímulo à,NA,NA,NA,NA
+NA,Agricultura orgânica,NA,NA,MAGR151
+NA,Agricultura familiar,NA,NA,MAGR152
+NA,Aquicultura,NA,NA,MAGR153
+NA,Pesca,NA,NA,MAGR154
+NA,Produção de hortas comunitárias,NA,NA,MAGR155
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+4.4 Programas para agroindústria e promoção e apoio a festividades e premiação,NA,NA,NA,NA
+A prefeitura desenvolve programa ou ação para estimular a agroindústria,NA,NA,NA,MAGR16
+NA,NA,NA,NA,NA
+A prefeitura promove ou apoia,NA,NA,NA,NA
+NA,Festividades periódicas relacionadas à atividade agropecuária,NA,NA,MAGR171
+NA,Premiação ou forma de reconhecimento aos melhores produtores agropecuários do município,NA,NA,MAGR172
+NA,NA,NA,NA,NA
+A prefeitura desenvolve programa ou ação de prevenção contra problemas climáticos para o setor agropecuário,NA,NA,NA,MAGR18
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+4.5 Apoio às atividades agropecuárias,NA,NA,NA,NA
+Órgão público que atue na assistência técnica e/ou extensão rural no município,NA,NA,NA,NA
+NA,Órgão municipal,NA,NA,MAGR191
+NA,Órgão estadual,NA,NA,MAGR192
+NA,Órgão federal,NA,NA,MAGR193
+NA,Não existe,NA,NA,MAGR194
+NA,NA,NA,NA,NA
+"Instituições que prestam apoio às atividades agropecuárias, seja em assistência técnica, extensão rural ou áreas correlatas que possuem convênio com a prefeitura",NA,NA,NA,MAGR20
+NA,NA,NA,NA,NA
+"Prestadores de serviços de assistência técnica e/ou extensão rural para o setor agropecuário, contratados ou parceiros da prefeitura",NA,NA,NA,NA
+NA,Empresa Privada,NA,NA,MAGR211
+NA,Organização não governamental,NA,NA,MAGR212
+NA,Outro,NA,NA,MAGR213
+NA,Não contratou,NA,NA,MAGR214
+NA,NA,NA,NA,NA
+A prefeitura desenvolve programa ou ação,NA,NA,NA,NA
+NA,De cunho social em apoio específico ao produtor agropecuário,NA,NA,MAGR221
+NA,NA,Área,NA,NA
+NA,NA,NA,Educação,MAGR22111
+NA,NA,NA,Saúde ou higiene,MAGR22112
+NA,NA,NA,Distribuição de alimentos,MAGR22113
+NA,NA,NA,Outra forma,MAGR22114
+NA,Para fomentar o artesanato junto às comunidades rurais,NA,NA,MAGR222
+NA,NA,Área,NA,NA
+NA,NA,NA,Capacitação,MAGR22211
+NA,NA,NA,Apoio à comercialização,MAGR22212
+NA,NA,NA,Estímulo ao associativismo,MAGR22213
+NA,NA,NA,Outra,MAGR22214
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+4.6 Apoio ao associativismo,NA,NA,NA,NA
+Entidades de associativismo ou representação de produtores agropecuários com registro oficial na prefeitura,NA,NA,NA,NA
+NA,Sindicatos rurais,NA,NA,MAGR231
+NA,Associações de produtores,NA,NA,MAGR232
+NA,Cooperativas,NA,NA,MAGR233
+NA,Não possui registro,NA,NA,MAGR234
+NA,NA,NA,NA,NA
+Entidades de associativismo ou representação de produtores agropecuários que atuam no município,NA,NA,NA,NA
+NA,Sindicatos rurais,NA,NA,MAGR241
+NA,Associações de produtores,NA,NA,MAGR242
+NA,Cooperativas,NA,NA,MAGR243
+NA,Outras,NA,NA,MAGR244
+NA,Nenhuma entidade,NA,NA,MAGR245
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+4.7 Infraestrutura,NA,NA,NA,NA
+Infraestrutura de comercialização e exposição de produtos agropecuários existente no município,NA,NA,NA,NA
+NA,Centro de comercialização,NA,NA,MAGR251
+NA,Feiras,NA,NA,MAGR252
+NA,Parque de exposição próprio para uso do produtor,NA,NA,MAGR253
+NA,Centro de comercialização de produtos da extração vegetal,NA,NA,MAGR254
+NA,Outra,NA,NA,MAGR255
+NA,Nenhuma infraestrutura,NA,NA,MAGR256
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+"4.8 Programa ou ação de aquisição de produtos e vacinação de rebanho, Serviço de Inspeção Municipal (SIM) e abatedouros",NA,NA,NA,NA
+Programa ou ação de aquisição de produtos agropecuários do município desenvolvidos pela prefeitura,NA,NA,NA,NA
+NA,Aquisição diretamente dos produtores,NA,NA,MAGR261
+NA,"Aquisição através de entidades (associações, cooperativas etc.)",NA,NA,MAGR262
+NA,Programa de Aquisição de Alimentos da Agricultura Familiar (PAA),NA,NA,MAGR263
+NA,Outro,NA,NA,MAGR264
+NA,Nenhum programa ou ação,NA,NA,MAGR265
+NA,NA,NA,NA,NA
+Programa ou ação para vacinação de rebanho,NA,NA,NA,NA
+NA,Vacinação gratuita de rebanhos,NA,NA,MAGR271
+NA,Acesso a vacinas mais baratas ou financiadas,NA,NA,MAGR272
+NA,Outro,NA,NA,MAGR273
+NA,Nenhum programa ou ação,NA,NA,MAGR274
+NA,NA,NA,NA,NA
+"O município possui o Serviço de Inspeção Municipal (SIM) implementado, de modo a controlar a qualidade dos produtos de origem animal",NA,NA,NA,MAGR28
+NA,NA,NA,NA,NA
+A prefeitura possui abatedouro municipal,NA,NA,NA,MAGR29
+NA,Abateu animal nos últimos 12 meses,NA,NA,MAGR291
+NA,NA,NA,NA,NA
+A prefeitura tem conhecimento da existência da atividade de extração vegetal no município,NA,NA,NA,MAGR30
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+5. MEIO AMBIENTE,NA,NA,NA,NA
+5.1 Órgão gestor do meio ambiente,NA,NA,NA,subtítulo link
+5.2 Recursos humanos na área do meio ambiente por vínculo e capacitação,NA,NA,NA,subtítulo link
+5.3 Conselho e Fundo municipal de Meio Ambiente,NA,NA,NA,subtítulo link
+5.4 Legislação ou instrumento de gestão ambiental,NA,NA,NA,subtítulo link
+5.5 Plano de Gestão Integrada de Resíduos Sólidos,NA,NA,NA,subtítulo link
+5.6 Programas em parceria com o Governo Federal,NA,NA,NA,subtítulo link
+5.7 Pagamento de Serviços Ambientais,NA,NA,NA,subtítulo link
+5.8 Impacto Ambiental e/ou processo/ação que resulte em impacto no ambiente,NA,NA,NA,subtítulo link
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+5. MEIO AMBIENTE,NA,NA,NA,NA
+5.1 Órgão gestor do meio ambiente,NA,NA,NA,NA
+Caracterização do órgão gestor,NA,NA,NA,MMAM01
+Sexo do(a) titular do órgão gestor,NA,NA,NA,MMAM03
+Idade do(a) titular do órgão gestor,NA,NA,NA,MMAM04
+Cor/raça do(a) titular do órgão gestor,NA,NA,NA,MMAM05
+NA,Foi respondido pelo próprio titular do órgão gestor,NA,NA,MMAM051
+Escolaridade do(a) titular do órgão gestor,NA,NA,NA,MMAM06
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+"(2) Sem gestor - apesar de ter estrutura para a política, no momento da coleta da informação não tinha gestor nomeado.",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+5.2 Capacitação,NA,NA,NA,NA
+Nos últimos quatro anos servidores do município participaram de capacitação promovida pelo governo federal na área de meio ambiente,NA,NA,NA,MMAM08
+Em qual(is) área(s) temática(s) se deu(ram) essa(s) capacitação(ões),NA,NA,NA,NA
+NA,Estruturação da gestão municipal de meio ambiente,NA,NA,MMAM091
+NA,Licenciamento,NA,NA,MMAM092
+NA,Educação ambiental,NA,NA,MMAM093
+NA,Educação ambiental voltada para a agricultura familiar,NA,NA,MMAM094
+NA,Cadastro Ambiental Rural,NA,NA,MMAM095
+NA,Resíduos Sólidos,NA,NA,MMAM096
+NA,Produção e consumo sustentáveis,NA,NA,MMAM097
+NA,Mudança do clima,NA,NA,MMAM098
+NA,Recursos Hídricos,NA,NA,MMAM099
+NA,Participação social em fóruns e colegiados de meio ambiente,NA,NA,MMAM0910
+NA,Outras,NA,NA,MMAM0911
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+5.3 Conselho e Fundo municipal de meio ambiente,NA,NA,NA,NA
+Conselho Municipal de Meio Ambiente - existência,NA,NA,NA,MMAM10
+NA,Ano de criação,NA,NA,MMAM101b
+NA,Formação do conselho,NA,NA,MMAM102
+NA,Caráter do conselho,NA,NA,NA
+NA,NA,Consultivo,NA,MMAM111
+NA,NA,Deliberativo,NA,MMAM112
+NA,NA,Normativo,NA,MMAM113
+NA,NA,Fiscalizador,NA,MMAM114
+NA,Quantidade de reuniões realizadas nos últimos 12 meses,NA,NA,MMAM12
+NA,Número de conselheiros (titulares e suplentes),NA,NA,MMAM13
+NA,Capacitação dos membros,NA,NA,NA
+NA,NA,Periodicamente,NA,MMAM141
+NA,NA,Ocasionalmente,NA,MMAM142
+NA,NA,Não realiza,NA,MMAM143
+NA,Município disponibiliza infraestrutura,NA,NA,MMAM15
+NA,NA,Sala,NA,MMAM1511
+NA,NA,Computador,NA,MMAM1512
+NA,NA,Impressora,NA,MMAM1513
+NA,NA,Acesso à internet,NA,MMAM1514
+NA,NA,Veículo,NA,MMAM1515
+NA,NA,Telefone,NA,MMAM1516
+NA,NA,Diárias,NA,MMAM1517
+NA,NA,Dotação orçamentária própria,NA,MMAM1518
+NA,NA,NA,NA,NA
+A área responsável pelo tema meio ambiente dispõe de recursos financeiros específicos para serem utilizados no desenvolvimento de suas ações,NA,NA,NA,MMAM16
+NA,NA,NA,NA,NA
+O município possui Fundo Municipal de Meio Ambiente ou similar,NA,NA,NA,MMAM17
+NA,O conselho gestor do Fundo é o Conselho Municipal de Meio Ambiente ou similar,NA,NA,MMAM171
+NA,No ano de 2019 foi utilizado recurso do Fundo Municipal de Meio Ambiente para ações ambientais,NA,NA,MMAM18
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+"(*) Não soube informar - sabe que existe, mas não soube informar.",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+5.4 Legislação ou instrumento de gestão ambiental,NA,NA,NA,NA
+"Legislação ou instrumento de gestão ambiental existente no município, mesmo que esteja inserido na Lei Orgânica, Plano Diretor, Código Ambiental, etc",NA,NA,NA,NA
+NA,Sobre coleta seletiva de resíduos sólidos domésticos,NA,NA,MMAM201
+NA,NA,Ano de criação,NA,MMAM20011
+NA,Sobre saneamento básico,NA,NA,MMAM202
+NA,NA,Ano de criação,NA,MMAM2021
+NA,Sobre gestão de bacias hidrográficas,NA,NA,MMAM203
+NA,NA,Ano de criação,NA,MMAM2031
+NA,Sobre área e/ou zona de proteção ou controle ambiental,NA,NA,MMAM204
+NA,NA,Ano de criação,NA,MMAM2041
+NA,Sobre destino das embalagens utilizadas em produtos agrotóxicos,NA,NA,MMAM205
+NA,NA,Ano de criação,NA,MMAM2051
+NA,Sobre poluição do ar,NA,NA,MMAM206
+NA,NA,Ano de criação,NA,MMAM2061
+NA,Sobre permissão de atividades extrativas minerais,NA,NA,MMAM207
+NA,NA,Ano de criação,NA,MMAM2071
+NA,Sobre fauna silvestre,NA,NA,MMAM208
+NA,NA,Ano de criação,NA,MMAM2081
+NA,Sobre florestas,NA,NA,MMAM209
+NA,NA,Ano de criação,NA,MMAM2091
+NA,Sobre proteção à biodiversidade,NA,NA,MMAM2010
+NA,NA,Ano de criação,NA,MMAM20101
+NA,Sobre adaptação e mitigação de mudança do clima,NA,NA,MMAM2011
+NA,NA,Ano de criação,NA,MMAM20111
+NA,Nenhuma legislação citada,NA,NA,MMAM2012
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+5.5 Plano de Gestão Integrada de Resíduos Sólidos,NA,NA,NA,NA
+"O município possui Plano de Gestão Integrada de Resíduos Sólidos, nos termos da Política Nacional de Resíduos Sólidos",NA,NA,NA,MMAM21
+NA,Esse plano abrange apenas esse município,NA,NA,MMAM211
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+5.6 Programas em parceria com o Governo Federal,NA,NA,NA,NA
+Programas implementados pelo governo municipal em parceria com o Governo Federal,NA,NA,NA,NA
+NA,Coletivo Educador,NA,NA,MMAM221
+NA,Sala verde,NA,NA,MMAM222
+NA,Circuito Tela Verde,NA,NA,MMAM223
+NA,Etapa municipal da Conferência Infanto-Juvenil pelo Meio Ambiente,NA,NA,MMAM224
+NA,Educação ambiental no Plano de Gestão Integrada de Resíduos Sólidos – PGIRS,NA,NA,MMAM225
+NA,"Sustentabilidade ambiental das instituições públicas, como a Agenda Ambiental na Administração Pública - A3P",NA,NA,MMAM226
+NA,Programa de Educação Ambiental e Agricultura Familiar – PEAAF,NA,NA,MMAM227
+NA,Etapa municipal da Conferência Nacional de Meio Ambiente,NA,NA,MMAM228
+NA,Nenhum dos programas,NA,NA,MMAM229
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+5.7 Pagamento de Serviços Ambientais,NA,NA,NA,NA
+O município paga diretamente por serviços ambientais – PSA,NA,NA,NA,MMAM23
+NA,Fonte de recursos nos últimos 12 meses,NA,NA,NA
+NA,NA,Orçamento municipal,NA,MMAM2311
+NA,NA,Governo Federal,NA,MMAM2312
+NA,NA,Governo Estadual,NA,MMAM2313
+NA,NA,Iniciativa privada,NA,MMAM2314
+NA,NA,ONG,NA,MMAM2315
+NA,NA,Doações,NA,MMAM2316
+NA,NA,Outros,NA,MMAM2317
+NA,Serviço(s) ambiental(is) abrangido(s),NA,NA,NA
+NA,NA,Pagamento por ações/iniciativas que promovam a conservação e a recuperação ou melhoramento da quantidade e da qualidade dos recursos hídricos,NA,MMAM241
+NA,NA,Pagamento por ações/iniciativas de conservação e preservação da vegetação nativa e da vida silvestre,NA,MMAM242
+NA,NA,"Pagamento por ações/iniciativas que promovam a conservação, a recuperação ou preservação do ambiente natural nas áreas de Unidades de Conservação, em suas respectivas zonas de amortecimento e nas Terras Indígenas",NA,MMAM243
+NA,NA,"Pagamento por ações/iniciativas de recuperação e conservação dos solos e recomposição da cobertura vegetal e de áreas degradadas, através do plantio de espécies nativas em sistema agroflorestal",NA,MMAM244
+NA,NA,"Pagamento por ações/iniciativas de conservação de remanescentes da vegetação em áreas urbanas, de importância para a manutenção e melhoramento da qualidade do ar, dos recursos hídricos e da qualidade de vida da população",NA,MMAM245
+NA,NA,"Pagamento por ações/iniciativas que visem especificamente a captura e retenção de carbono, com objetivo de mitigação das mudanças climáticas (conservação/restauração de ecossistemas naturais, recuperação de áreas degradadas, e adoção de práticas de manejo",NA,MMAM246
+NA,NA,Outros,NA,MMAM247
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+5.8 Impacto Ambiental e/ou processo/ação que resulte em impacto no ambiente,NA,NA,NA,NA
+Observação no município da ocorrência de algum impacto ambiental e/ou processo/ação que resulte em impacto no ambiente nos últimos 24 meses,NA,NA,NA,MMAM25
+NA,Impactos ambientais e/ou processos/ações de maior ocorrência,NA,NA,NA
+NA,NA,"Condições climáticas extremas (secas, enxurradas)",NA,MMAM261
+NA,NA,Poluição do ar,NA,MMAM262
+NA,NA,Poluição de algum corpo d’água,NA,MMAM263
+NA,NA,Assoreamento de algum corpo d’água,NA,MMAM264
+NA,NA,Diminuição de vazão de algum corpo d’água,NA,MMAM265
+NA,NA,Desmatamentos,NA,MMAM266
+NA,NA,Queimadas,NA,MMAM267
+NA,NA,"Contaminação do solo (por agrotóxicos, fertilizantes)",NA,MMAM268
+NA,NA,"Perda de solos por erosão e/ou desertificação (voçorocas, arenização)",NA,MMAM269
+NA,NA,Degradação de áreas legalmente protegidas,NA,MMAM2610
+NA,NA,Diminuição da biodiversidade (fauna e flora),NA,MMAM2611
+NA,NA,Existência de moradia em situação de risco ambiental,NA,MMAM2612
+NA,NA,Falta de saneamento (destinação inadequada do esgoto doméstico),NA,MMAM2613
+NA,NA,Outros,NA,MMAM2614
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+6. GESTÃO DE RISCOS E DE DESASTRES,NA,NA,NA,NA
+6.1 Seca,NA,NA,NA,subtítulo link
+6.2 Alagamentos e processo erosivo,NA,NA,NA,subtítulo link
+6.3 Enchente ou inundação gradual,NA,NA,NA,subtítulo link
+6.4 Enxurrada ou inundação brusca,NA,NA,NA,subtítulo link
+6.5 Escorregamento ou deslizamento de encosta,NA,NA,NA,subtítulo link
+6.6 Gerenciamento de riscos,NA,NA,NA,subtítulo link
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+6. GESTÃO DE RISCOS E DE DESASTRES,NA,NA,NA,NA
+6.1 Seca,NA,NA,NA,NA
+O município foi atingido pela seca nos últimos 4 anos,NA,NA,NA,MGRD01
+NA,Ano em que aconteceu a seca de maior impacto para o município,NA,NA,MGRD02
+NA,No ano de seca de maior impacto para o município ocorreram,NA,NA,NA
+NA,NA,Perdas financeiras,NA,MGRD031
+NA,NA,Perdas humanas,NA,MGRD032
+NA,NA,Perdas de animais,NA,MGRD033
+NA,NA,Perdas ambientais,NA,MGRD034
+NA,NA,Perda ou redução da produção agrícola,NA,MGRD035
+NA,NA,Surgimento ou aumento de área de desertificação,NA,MGRD036
+NA,NA,Concentração de poluentes na água exigindo ampliação na captação e no tratamento da água,NA,MGRD037
+NA,NA,Outras,NA,MGRD038
+NA,NA,Não sabe informar,NA,MGRD039
+NA,O que está sendo feito no município para evitar ou minimizar os danos causados pela seca,NA,NA,NA
+NA,NA,Construção de cisternas,NA,MGRD041
+NA,NA,Construção de açudes,NA,MGRD042
+NA,NA,Construção de barragens,NA,MGRD043
+NA,NA,Construção de poços,NA,MGRD044
+NA,NA,Revegetação,NA,MGRD045
+NA,NA,"Incentivo público à agricultura adaptada ao clima e solo da região, com sistemas de irrigação",NA,MGRD046
+NA,NA,Distribuição regular de água através de carros-pipa em épocas de estiagem (situações de emergência),NA,MGRD047
+NA,NA,"Ações de uso sustentável dos recursos naturais (fontes de energia eólica ou solar, planos de bacia, programas de conscientização e sensibilização, etc.)",NA,MGRD048
+NA,NA,Outras,NA,MGRD049
+NA,NA,Não sabe informar,NA,MGRD0410
+NA,NA,NA,NA,NA
+O município possui Plano de Contingência e/ou Preservação para a seca,NA,NA,NA,MGRD05
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+6.2 Alagamentos e processo erosivo,NA,NA,NA,NA
+O município foi atingido por alagamentos nos últimos 4 anos,NA,NA,NA,MGRD06
+O município foi atingido por processo erosivo acelerado nos últimos 4 anos,NA,NA,NA,MGRD07
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+6.3 Enchente ou inundação gradual,NA,NA,NA,NA
+O município foi atingido por enchentes ou inundações graduais nos últimos 4 anos,NA,NA,NA,MGRD08
+Em que ano aconteceu a enchente ou inundação gradual de maior impacto para o município,NA,NA,NA,MGRD09
+No ano de enchente ou inundação gradual de maior impacto para o município,NA,NA,NA,NA
+NA,Edificações foram atingidas,NA,NA,MGRD101
+NA,NA,Área atingida,NA,MGRD1011
+NA,Pessoas foram desalojadas ou ficaram desabrigadas,NA,NA,MGRD102
+NA,NA,Área de desalojamento ou desabrigo,NA,MGRD1021
+NA,Ocorreram óbitos,NA,NA,MGRD103
+NA,NA,Área dos óbitos,NA,MGRD1031
+NA,Áreas do município em que ocorreram as enchentes ou inundações graduais,NA,NA,NA
+NA,NA,Naturalmente inundáveis,NA,MGRD1041
+NA,NA,Não usualmente inundáveis,NA,MGRD1042
+NA,NA,Com ocupações regulares,NA,MGRD1043
+NA,NA,Com ocupações irregulares,NA,MGRD1044
+NA,NA,Com existência de processo erosivo acelerado,NA,MGRD1045
+NA,NA,Outras áreas,NA,MGRD1046
+NA,NA,Não sabe,NA,MGRD1047
+NA,Ações para evitar ou minimizar os danos causados por enchentes ou inundações graduais,NA,NA,NA
+NA,NA,Barragem à montante para equalização das cheias,NA,MGRD1051
+NA,NA,Construção de canais de macrodrenagens,NA,MGRD1052
+NA,NA,Construção de parque,NA,MGRD1053
+NA,NA,Construção de reservatórios de amortecimento de cheias,NA,MGRD1054
+NA,NA,Desassoreamento de corpos hídricos,NA,MGRD1055
+NA,NA,"Retificação de rios, aumento de calha ou desvio de cursos d’água",NA,MGRD1056
+NA,NA,Realocação da população que vive em área de risco,NA,MGRD1057
+NA,NA,Revegetação,NA,MGRD1058
+NA,NA,Revitalização de rios ou bacias,NA,MGRD1059
+NA,NA,Outra solução,NA,MGRD10510
+NA,NA,Nenhuma intervenção,NA,MGRD10511
+NA,NA,Não sabe,NA,MGRD10512
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+6.4 Enxurrada ou inundação brusca,NA,NA,NA,NA
+O município foi atingido por enxurradas ou inundações bruscas nos últimos 4 anos,NA,NA,NA,MGRD11
+Em que ano aconteceu a enxurrada ou inundação brusca de maior impacto para o município,NA,NA,NA,MGRD12
+No ano de enxurrada ou inundação brusca de maior impacto para o município,NA,NA,NA,NA
+NA,Edificações foram atingidas,NA,NA,MGRD131
+NA,NA,Área atingida,NA,MGRD1311
+NA,Pessoas foram desalojadas ou ficaram desabrigadas,NA,NA,MGRD132
+NA,NA,Área de desalojamento ou desabrigo,NA,MGRD1321
+NA,Ocorreram óbitos,NA,NA,MGRD133
+NA,NA,Área dos óbitos,NA,MGRD1331
+NA,Áreas do município em que ocorreram as enxurradas ou inundações bruscas,NA,NA,NA
+NA,NA,Naturalmente inundáveis,NA,MGRD1341
+NA,NA,Não usualmente inundáveis,NA,MGRD1342
+NA,NA,Com ocupações regulares,NA,MGRD1343
+NA,NA,Com ocupações irregulares,NA,MGRD1344
+NA,NA,Com existência de processo erosivo acelerado,NA,MGRD1345
+NA,NA,Outras áreas,NA,MGRD1346
+NA,NA,Não sabe,NA,MGRD1347
+NA,Ações para evitar ou minimizar os danos causados por enxurradas ou inundações bruscas,NA,NA,NA
+NA,NA,Barragem à montante para equalização das cheias,NA,MGRD1351
+NA,NA,Construção de canais de macrodrenagens,NA,MGRD1352
+NA,NA,Construção de parque,NA,MGRD1353
+NA,NA,Construção de reservatórios de amortecimento de cheias,NA,MGRD1354
+NA,NA,Desassoreamento de corpos hídricos,NA,MGRD1355
+NA,NA,"Retificação de rios, aumento de calha ou desvio de cursos d’água",NA,MGRD1356
+NA,NA,Realocação da população que vive em área de risco,NA,MGRD1357
+NA,NA,Revegetação,NA,MGRD1358
+NA,NA,Revitalização de rios ou bacias,NA,MGRD1359
+NA,NA,Outra solução,NA,MGRD13510
+NA,NA,Nenhuma intervenção,NA,MGRD13511
+NA,NA,Não sabe,NA,MGRD13512
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+6.5 Escorregamento ou deslizamento de encosta,NA,NA,NA,NA
+O município foi atingido por escorregamentos ou deslizamentos de encostas nos últimos 4 anos,NA,NA,NA,MGRD14
+Ano em que aconteceu o escorregamento ou deslizamento de encosta de maior impacto para o município,NA,NA,NA,MGRD15
+No ano de escorregamento ou deslizamento de encosta de maior impacto para o município,NA,NA,NA,NA
+NA,Edificações foram atingidas,NA,NA,MGRD161
+NA,NA,Área atingida,NA,MGRD1611
+NA,Pessoas foram desalojadas ou ficaram desabrigadas,NA,NA,MGRD162
+NA,NA,Área de desalojamento ou desabrigo,NA,MGRD1621
+NA,Ocorreram óbitos,NA,NA,MGRD163
+NA,NA,Área dos óbitos,NA,MGRD1631
+NA,Áreas do município em que ocorreram os escorregamentos ou deslizamentos de encostas,NA,NA,NA
+NA,NA,De taludes e encostas sujeitas a deslizamentos,NA,MGRD1641
+NA,NA,Urbanas com processos erosivos crônicos,NA,MGRD1642
+NA,NA,Sem infraestrutura de drenagem,NA,MGRD1643
+NA,NA,Com ocupações regulares,NA,MGRD1644
+NA,NA,Com ocupações irregulares,NA,MGRD1645
+NA,NA,Sem ocupação,NA,MGRD1646
+NA,NA,Outras áreas,NA,MGRD1647
+NA,NA,Não sabe,NA,MGRD1648
+NA,Ações para evitar ou minimizar os danos causados por escorregamentos ou deslizamentos de encostas,NA,NA,NA
+NA,NA,Estabilização e proteção de taludes,NA,MGRD1651
+NA,NA,Retaludamento de encostas,NA,MGRD1652
+NA,NA,Obras de contenção,NA,MGRD1653
+NA,NA,Construção de canais de macrodrenagens,NA,MGRD1654
+NA,NA,Realocação da população que vive em área de risco,NA,MGRD1655
+NA,NA,Revegetação de encostas,NA,MGRD1656
+NA,NA,Outra solução,NA,MGRD1657
+NA,NA,Nenhuma intervenção,NA,MGRD1658
+NA,NA,Não sabe,NA,MGRD1659
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+6.6 Gerenciamento de riscos,NA,NA,NA,NA
+O município possui como instrumento de planejamento,NA,NA,NA,NA
+NA,"Plano Diretor que contemple a prevenção de enchentes ou inundações graduais, ou enxurradas ou inundações bruscas",NA,NA,MGRD171
+NA,"Lei de Uso e Ocupação do Solo que contemple a prevenção de enchentes ou inundações graduais, ou enxurradas ou inundações bruscas",NA,NA,MGRD172
+NA,"Lei específica que contemple a prevenção de enchentes ou inundações graduais, ou enxurradas ou inundações bruscas",NA,NA,MGRD173
+NA,Plano Diretor que contemple a prevenção de escorregamentos ou deslizamentos de encostas,NA,NA,MGRD174
+NA,Lei de Uso e Ocupação do Solo que contemple a prevenção de escorregamentos ou deslizamentos de encostas,NA,NA,MGRD175
+NA,Lei específica que contemple a prevenção de escorregamentos ou deslizamentos de encostas,NA,NA,MGRD176
+NA,Plano Municipal de Redução de Riscos,NA,NA,MGRD177
+NA,Carta geotécnica de aptidão à urbanização,NA,NA,MGRD178
+NA,Plano de implantação de obras e serviços para redução de riscos de desastres,NA,NA,MGRD179
+NA,Nenhum dos instrumentos,NA,NA,MGRD1710
+"Em relação ao gerenciamento de riscos de desastres decorrentes de enchentes ou inundações graduais, ou enxurradas ou inundações bruscas, o município possui",NA,NA,NA,NA
+NA,Mapeamentos de áreas de risco de enchentes ou inundações,NA,NA,MGRD181
+NA,"Programa habitacional para realocação de população de baixa renda em área de risco (reassentamento em empreendimento de habitação de interesse social, pagamento de aluguel social ou similar, indenização de benfeitoria, compra de uma nova moradia, auxílio",NA,NA,MGRD182
+NA,Mecanismos de controle e fiscalização para evitar ocupação em áreas suscetíveis aos desastres,NA,NA,MGRD183
+NA,Plano de Contingência,NA,NA,MGRD184
+NA,Projetos de engenharia relacionados ao evento,NA,NA,MGRD185
+NA,Sistema de alerta antecipado de desastres,NA,NA,MGRD186
+NA,Cadastro de risco,NA,NA,MGRD187
+NA,Nenhum dos itens,NA,NA,MGRD188
+"Em relação a gestão de riscos de desastres decorrentes de enchentes ou inundações graduais, ou enxurradas ou inundações bruscas, o município realiza limpeza periódica dos bueiros da cidade, especialmente, antes do período de chuvas",NA,NA,NA,MGRD19
+"Em relação ao gerenciamento de riscos de desastres decorrentes de escorregamentos ou deslizamento de encostas, o município possui",NA,NA,NA,NA
+NA,Mapeamentos de áreas de risco de enchentes ou inundações,NA,NA,MGRD201
+NA,"Programa habitacional para realocação de população de baixa renda em área de risco (reassentamento em empreendimento de habitação de interesse social, pagamento de aluguel social ou similar, indenização de benfeitoria, compra de uma nova moradia, auxílio",NA,NA,MGRD202
+NA,Mecanismos de controle e fiscalização para evitar ocupação em áreas suscetíveis aos desastres,NA,NA,MGRD203
+NA,Plano de Contingência,NA,NA,MGRD204
+NA,Projetos de engenharia relacionados ao evento,NA,NA,MGRD205
+NA,Sistema de alerta antecipado de desastres,NA,NA,MGRD206
+NA,Cadastro de risco,NA,NA,MGRD207
+NA,Nenhum dos itens,NA,NA,MGRD208
+"Em relação à gestão de riscos e de desastres, existe no município",NA,NA,NA,NA
+NA,Unidade do Corpo de Bombeiros,NA,NA,MGRD211
+NA,Coordenação Municipal de Proteção e Defesa Civil (COMPDEC) ou órgão similar,NA,NA,MGRD212
+NA,Núcleo de Defesa Civil (NUDECs),NA,NA,MGRD213
+NA,Guarda Municipal,NA,NA,MGRD214
+NA,Nenhuma das citadas,NA,NA,MGRD215
+NA,Não sabe,NA,NA,MGRD216
+Em relação a Coordenação Municipal de Proteção e Defesa Civil (COMPDEC) ou órgão similar,NA,NA,NA,NA
+NA,O responsável pela coordenação atua exclusivamente nesta função,NA,NA,MGRD221
+NA,Realiza ações articuladas e coordenadas do Sistema Municipal de Proteção e Defesa Civil,NA,NA,MGRD222
+NA,Conhece o Sistema Integrado de Informações sobre Desastres - S2ID,NA,NA,MGRD223
+NA,Utiliza sistema próprio na área de Proteção e Defesa Civil,NA,NA,MGRD224
+NA,Há previsão de recursos para ações de proteção e defesa civil na Lei Orçamentária Anual,NA,NA,MGRD225
+NA,Há outras fontes de recursos para ações de proteção e defesa civil,NA,NA,MGRD226
+NA,Dispõe de espaço físico exclusivo,NA,NA,MGRD227
+NA,Dispõe de viatura,NA,NA,MGRD228
+NA,Dispõe de computadores,NA,NA,MGRD229
+NA,Dispõe de GPS,NA,NA,MGRD2210
+NA,Dispõe de coletes,NA,NA,MGRD2211
+NA,Dispõe de servidores com vínculo empregatício,NA,NA,MGRD2212
+NA,Dispõe de sistema de alerta antecipado de desastres,NA,NA,MGRD2213
+NA,Nenhum dos itens citados,NA,NA,MGRD2214
+NA,Não sabe informar,NA,NA,MGRD2215
+Atividades de proteção de defesa civil,NA,NA,NA,NA
+NA,Práticas educativas voltadas para conscientização e percepção da situação de risco nas escolas,NA,NA,MGRD231
+NA,Práticas educativas voltadas para conscientização e percepção da situação de risco nas comunidades,NA,NA,MGRD232
+NA,Educação ambiental nas escolas,NA,NA,MGRD233
+NA,Educação ambiental nas comunidades,NA,NA,MGRD234
+NA,Campanhas para conscientizar a população sobre os riscos de desastres,NA,NA,MGRD235
+NA,Capacitação de profissionais de proteção e defesa civil,NA,NA,MGRD236
+NA,Formação de NUDECs,NA,NA,MGRD237
+NA,Nenhuma das citadas,NA,NA,MGRD238
+NA,Não sabe informar,NA,NA,MGRD239
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+7. COVID-19,NA,NA,NA,NA
+7.1 Medidas de isolamento social e barreiras sanitárias,NA,NA,NA,subtítulo link
+7.2 Ações realizadas durante a pandemia da COVID-19,NA,NA,NA,subtítulo link
+7.3 Ações de proteção social das famílias e indivíduos em situação de risco e/ou vulnerabilidade social durante a pandemia da COVID-19,NA,NA,NA,subtítulo link
+7.4 COVID-19 no município,NA,NA,NA,subtítulo link
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+NA,NA,NA,NA,NA
+7. COVID-19,NA,NA,NA,NA
+7.1 Medidas de isolamento social e barreiras sanitárias,NA,NA,NA,NA
+"Foi adotada, por conta da pandemia da COVID-19, alguma medida de isolamento social no município",NA,NA,NA,MCOV01
+NA,Mês de edição do decreto,NA,NA,MCOV011c
+Utilizou algum sistema de monitoramento para avaliar a eficácia do isolamento social,NA,NA,NA,MCOV02
+Foram instaladas barreiras sanitárias nas entradas do município durante o período da pandemia da COVID-19,NA,NA,NA,MCOV03
+NA,Ações realizadas nas barreiras,NA,NA,NA
+NA,NA,"Informativa, com distribuição de folhetos sobre o COVID-19, principais sintomas, como é transmitido e como se proteger",NA,MCOV0311
+NA,NA,"Motoristas e passageiros são questionados sobre local de origem, qual o destino, a condição de saúde com a temperatura corporal aferida e os casos considerados suspeitos são repassados para acompanhamento nas unidades de saúde",NA,MCOV0312
+NA,NA,Não permitem a entrada de pessoas que não comprovaram residência ou trabalho em área essencial,NA,MCOV0313
+NA,NA,Outras ações,NA,MCOV0314
+NA,NA,Não sabe informar,NA,MCOV0315
+"Adotou alguma medida para regulamentar sanções (multas, realização compulsória de exames etc.) em caso de desrespeito as normas de isolamento social",NA,NA,NA,MCOV04
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+7.2 Ações realizadas durante a pandemia da COVID-19,NA,NA,NA,NA
+Realizou a desinfecção de bairros e locais públicos do município,NA,NA,NA,MCOV051
+Distribuiu máscaras para a população em locais públicos,NA,NA,NA,MCOV052
+"Adotou o uso obrigatório de máscaras em transportes públicos, locais públicos e comércios",NA,NA,NA,MCOV053
+"Recomendou o uso de máscaras em transportes públicos, locais públicos e comércios",NA,NA,NA,MCOV054
+Ampliou os serviços on-line para atender a população,NA,NA,NA,MCOV055
+Antecipou o 13º salário dos servidores,NA,NA,NA,MCOV056
+Realizou testagem da população para a COVID-19,NA,NA,NA,MCOV057
+Adquiriu testes para testagem da população para a COVID-19,NA,NA,NA,MCOV058
+Fez seleção pública em caráter de urgência para profissionais de saúde que atuaram no combate ao COVID-19,NA,NA,NA,MCOV059
+Distribuiu cestas básicas ou crédito alimentar para as famílias de estudantes matriculados na rede pública municipal e creches parceiras,NA,NA,NA,MCOV0510
+"Mesmo com as escolas da rede pública fechadas, manteve o funcionamento dos refeitórios com o intuito de ofertar merenda para os alunos matriculados",NA,NA,NA,MCOV0511
+Realizou operação de fiscalização de preços de produtos utilizados como prevenção ao coronavírus como álcool em gel e máscaras,NA,NA,NA,MCOV0512
+"Suspendeu a cobrança da dívida ativa, incluindo certidões de dívida ativa, atos de ajuizamento de execuções financeiras e atos de
+inscrição de dívida ativa",NA,NA,NA,MCOV0513
+Outras ações,NA,NA,NA,MCOV0514
+Não realizou nenhuma ação relacionada a pandemia da COVID-19,NA,NA,NA,MCOV0515
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+7.3 Ações de proteção social das famílias e indivíduos em situação de risco e/ou vulnerabilidade social durante a pandemia da COVID-19,NA,NA,NA,NA
+"Distribuiu kits de higiene (álcool em gel, papel higiênico, sabonete, creme dental e escovas de dentes)",NA,NA,NA,MCOV061
+"Distribuiu kits de limpeza (sacos de lixo, sabão em pedra, água sanitária ou desinfetante)",NA,NA,NA,MCOV062
+Distribuiu máscaras,NA,NA,NA,MCOV063
+Distribuiu cestas básicas ou crédito alimentar para as famílias que recebem Bolsa Família,NA,NA,NA,MCOV064
+Distribuiu cestas básicas ou crédito alimentar para a população que foi atingida economicamente pela pandemia e não estava inscrita no Bolsa Família,NA,NA,NA,MCOV065
+"Criou locais emergenciais (com oferta de refeições, higienização, triagem médica e atendimento psicossocial) de acolhimento provisório para a população em situação de rua",NA,NA,NA,MCOV066
+Ofertou espaços descentralizados de higienização para a população em situação de rua,NA,NA,NA,MCOV067
+Criou pontos de acolhimento para a população em situação de rua,NA,NA,NA,MCOV068
+"Organizou pontos de recebimento de doações de alimentos, roupas, produtos de higiene, produtos de limpeza e outros",NA,NA,NA,MCOV069
+Cadastrou famílias e indivíduos no Cadastro Único e Programa Bolsa Família para acesso aos programas sociais e de proteção social,NA,NA,NA,MCOV0610
+Cadastrou indivíduos para recebimento do auxílio emergencial do governo federal,NA,NA,NA,MCOV0611
+Cadastrou indivíduos para recebimento do auxílio emergencial concedido pelo município,NA,NA,NA,MCOV0612
+Ampliou a cobertura para concessão de benefícios eventuais,NA,NA,NA,MCOV0613
+Viabilizou a concessão de benefícios eventuais para a população atingida economicamente pela pandemia,NA,NA,NA,MCOV0614
+Viabilizou a manutenção do funcionamento dos CRAS e CREAS,NA,NA,NA,MCOV0615
+"Garantiu a manutenção do funcionamento das unidades de acolhimento municipais, independente do público atendido",NA,NA,NA,MCOV0616
+Garantiu a manutenção do funcionamento com atenção redobrada para as instituições de longa permanência para idosos,NA,NA,NA,MCOV0617
+Garantiu a continuidade de atendimentos aos doentes crônicos monitorando este grupo em especial por conta das vulnerabilidades e risco aumentado,NA,NA,NA,MCOV0618
+Monitorou violência doméstica e outros tipos de violência durante a pandemia,NA,NA,NA,MCOV0619
+Manteve as Unidades do Centro de Atenção Psicossocial (CAPS) em funcionamento,NA,NA,NA,MCOV0620
+Outras ações,NA,NA,NA,MCOV0621
+Não realizou nenhuma ação relacionada a pandemia da COVID-19,NA,NA,NA,MCOV0622
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+7.4 COVID-19 no município,NA,NA,NA,NA
+Ocorreram casos confirmados clinicamente ou laboratorialmente de COVID-19 no município,NA,NA,NA,MCOV07
+"Houve a instalação de tendas de triagem para o combate da COVID-19, no município",NA,NA,NA,MCOV08
+"Dentre as pessoas que contraíram a COVID-19, houve alguma com necessidade de internação",NA,NA,NA,MCOV09
+"O número de internações ultrapassou a capacidade de leitos e de unidades de tratamento intensivo (UTI) públicos ou privados conveniados ao SUS, existentes no município durante a pandemia da COVID-19?",NA,NA,NA,MCOV10
+O número de leitos foi ampliado para atender à demanda por internação no município em virtude da COVID-19,NA,NA,NA,MCOV11
+A ampliação de leitos se deu por meio de,NA,NA,NA,NA
+NA,Ampliação de estrutura própria,NA,NA,MCOV121
+NA,Pactuação com outro município,NA,NA,MCOV122
+NA,Pactuação com o estado,NA,NA,MCOV123
+NA,Pactuação com o governo federal,NA,NA,MCOV124
+NA,Contratação de leitos privados,NA,NA,MCOV125
+NA,Não sabe informar,NA,NA,MCOV126
+Foi instalado hospital de campanha durante a pandemia da COVID-19 no município,NA,NA,NA,MCOV13
+"Nos casos de internação por COVID-19, houve necessidade de referenciar o(s) paciente(s) para outro município",NA,NA,NA,MCOV14
+Durante o período da pandemia do COVID-19 foi necessário manter pessoas por mais de 24 horas em unidades sem internação,NA,NA,NA,MCOV15
+"Dentre as pessoas que contraíram a COVID-19, ocorreu algum óbito",NA,NA,NA,MCOV16
+"O município adotou alguma medida de rodízio na circulação de automóveis, motocicletas, ônibus ou outro transporte público ou privado no período da pandemia da COVID-19",NA,NA,NA,MCOV17
+NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2020",NA,NA,NA,NA
+Recusa - Foram considerados como recusa os municípios onde não foi possível contato com as prefeituras e os que não responderam até a data de encerramento da coleta.,NA,NA,NA,NA
+NA,NA,NA,NA,NA
+8 Variáveis externas,NA,NA,NA,NA
+Código do Município,NA,NA,NA,CodMun
+Grande Região,NA,NA,NA,Regiao
+Unidade da Federação,NA,NA,NA,Uf
+Código da Unidade da Federação,NA,NA,NA,Cod Uf
+Nome do município,NA,NA,NA,Mun
+População estimada,NA,NA,NA,Populacao
+Faixa de população,NA,NA,NA,Faixa_pop
+NA,NA,NA,NA,NA
+*Estimativas da população residente nos municípios brasileiros com data de referência em 1º de julho de 2020.,NA,NA,NA,NA

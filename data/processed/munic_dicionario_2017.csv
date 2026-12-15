@@ -1,0 +1,879 @@
+Temas disponíveis,...2,...3,...4,variável,variável questionário de 2017
+NA,NA,NA,NA,NA,NA
+1. INFORMAÇÕES DO ATUAL PREFEITO,NA,NA,NA,título link,NA
+2. RECURSOS HUMANOS POR VÍNCULO,NA,NA,NA,título link,NA
+3. HABITAÇÃO,NA,NA,NA,título link,NA
+4. TRANSPORTE,NA,NA,NA,título link,NA
+5. AGROPECUÁRIA,NA,NA,NA,título link,NA
+6. MEIO AMBIENTE,NA,NA,NA,título link,NA
+7. GESTÃO DE RISCOS E RESPOSTA A DESASTRES,NA,NA,NA,título link,NA
+8. VARIÁVEIS EXTERNAS,NA,NA,NA,título link,NA
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais - 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+Código do município,NA,NA,NA,COD_MUNIC,NA
+NA,NA,NA,NA,NA,NA
+1. INFORMAÇÕES DO ATUAL PREFEITO,NA,NA,NA,NA,NA
+Estava em exercício do mandato de prefeito(a) neste município em 2016,NA,NA,NA,MPEG02,B0311
+Sexo do(a) prefeito(a),NA,NA,NA,MPEG03,B0312
+Idade,NA,NA,NA,MPEG04,B0313
+Escolaridade do(a) prefeito(a),NA,NA,NA,MPEG05,B0314
+Partido pelo qual o(a) prefeito(a) foi eleito(a),NA,NA,NA,MPEG06,B0315
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais - 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+2. RECURSOS HUMANOS POR VÍNCULO,NA,NA,NA,NA,NA
+2.1 Composição do quadro de pessoal da administração direta,NA,NA,NA,subtítulo link,NA
+2.2 Composição do quadro de pessoal da administração indireta,NA,NA,NA,subtítulo link,NA
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais - 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+2. RECURSOS HUMANOS POR VÍNCULO,NA,NA,NA,NA,NA
+2.1 Composição do quadro de pessoal da administração direta,NA,NA,NA,NA,NA
+NA,Estatutários,NA,NA,MREH0111,B040111
+NA,Celetistas,NA,NA,MREH0112,B040112
+NA,Somente comissionados,NA,NA,MREH0113,B040113
+NA,Estagiários,NA,NA,MREH0114,B040114
+NA,Sem vínculo permanente,NA,NA,MREH0115,B040115
+Total¹,NA,NA,NA,MREH0116,B040116
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+(1) Inclusive os sem declaração de vínculo.,NA,NA,NA,NA,NA
+"(*) Não soube informar - sabe que existe, mas não soube informar.",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+2.2 Composição do quadro de pessoal da administração indireta,NA,NA,NA,NA,NA
+Administração indireta - existência,NA,NA,NA,MREH02,B0402
+NA,NA,Estatutários,NA,MREH0311,B040331
+NA,NA,Celetistas,NA,MREH0312,B040332
+NA,NA,Somente comissionados,NA,MREH0313,B040333
+NA,NA,Estagiários,NA,MREH0314,B040334
+NA,NA,Sem vínculo permanente,NA,MREH0315,B040335
+NA,Total¹,NA,NA,MREH0316,B040336
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+(1) Inclusive os sem declaração de vínculo.,NA,NA,NA,NA,NA
+"(*) Não soube informar - sabe que existe, mas não soube informar.",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+3. HABITAÇÃO,NA,NA,NA,NA,NA
+3.1 Órgão gestor e plano municipal de habitação,NA,NA,NA,subtítulo link,NA
+3.2 Conselho e fundo municipal de habitação,NA,NA,NA,subtítulo link,NA
+3.3 Cadastro de famílias interessadas em programas habitacionais,NA,NA,NA,subtítulo link,NA
+"3.4 Favelas, cortiços e loteamentos irregulares",NA,NA,NA,subtítulo link,NA
+3.5 Programas ou ações na área de habitação,NA,NA,NA,subtítulo link,NA
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+3. HABITAÇÃO,NA,NA,NA,NA,NA
+3.1 Órgão gestor e plano municipal de habitação,NA,NA,NA,NA,NA
+Caracterização do órgão gestor,NA,NA,NA,MHAB01,B0501
+Sexo do(a) titular do órgão gestor,NA,NA,NA,MHAB03,B0503
+Idade do(a) titular do órgão gestor,NA,NA,NA,MHAB04,B0504
+Escolaridade do(a) titular do órgão gestor,NA,NA,NA,MHAB06,B0505
+NA,NA,NA,NA,NA,NA
+Plano Municipal de Habitação - existência,NA,NA,NA,MHAB07,B0506
+NA,O Plano Municipal de Habitação é articulado ao Plano Diretor,NA,NA,MHAB071,B05061
+NA,Aspectos do Plano Municipal de Habitação,NA,NA,NA,NA
+NA,NA,Integrar as ações em habitação com as demais políticas urbanas e sociais de forma a garantir o direito à habitação como direito à cidade,NA,MHAB081,B05071
+NA,NA,"Promover a urbanização e recuperação física de favelas e loteamentos precários, bem como a regularização fundiária desses assentamentos e a melhoria das moradias existentes",NA,MHAB082,B05072
+NA,NA,Coibir novas ocupações por assentamentos habitacionais nas áreas inadequadas para essa finalidade,NA,MHAB083,B05073
+NA,NA,"Articular as instâncias municipal, estadual e federal de política e financiamento habitacional, visando a otimização dos recursos disponíveis",NA,MHAB084,B05074
+NA,NA,Garantir o melhor aproveitamento da infraestrutura instalada e das edificações existentes,NA,MHAB085,B05075
+NA,NA,"Garantir, no caso de necessidade de remoção de área de risco ou por necessidade de obra de urbanização, o atendimento habitacional das famílias a serem removidas",NA,MHAB086,B05076
+NA,NA,Produção de novas unidades habitacionais de interesse social,NA,MHAB087,B05077
+NA,NA,Priorizar ações nas áreas de risco,NA,MHAB088,B05078
+NA,NA,Outros,NA,MHAB089,B05079
+NA,NA,NA,NA,NA,NA
+O município realizou alguma Conferência Municipal de Habitação nos últimos 4 anos,NA,NA,NA,MHAB09,B0508
+NA,Foram consideradas como elementos de referência para a elaboração e desenvolvimento do Plano Municipal de Habitação as deliberações das conferências realizadas,NA,NA,MHAB091,B05081
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+"(2) Sem gestor - apesar de ter estrutura para a política, no momento da coleta da informação não tinha gestor nomeado.",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+3.2 Conselho e fundo municipal de habitação,NA,NA,NA,NA,NA
+Conselho Municipal de Habitação - existência,NA,NA,NA,MHAB10,B0509
+NA,Ano de criação,NA,NA,MHAB101,B05091
+NA,Formação do conselho,NA,NA,MHAB102,B05092
+NA,Caráter do conselho,NA,NA,NA,NA
+NA,NA,Consultivo,NA,MHAB111,B05101
+NA,NA,Deliberativo,NA,MHAB112,B05102
+NA,NA,Normativo,NA,MHAB113,B05103
+NA,NA,Fiscalizador,NA,MHAB114,B05104
+NA,Quantidade de reuniões realizadas nos últimos 12 meses,NA,NA,MHAB12,B0511
+NA,NA,NA,NA,NA,NA
+Fundo Municipal de Habitação - existência,NA,NA,NA,MHAB16,B0512
+NA,O conselho gestor do Fundo é o Conselho Municipal de Habitação,NA,NA,MHAB161,B05121
+NA,O fundo reúne todos os recursos orçamentários e de outras fontes destinados aos programas habitacionais,NA,NA,MHAB17,B0513
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+"(*) Não soube informar - sabe que existe, mas não soube informar.",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+3.3 Cadastro de famílias interessadas em programas habitacionais,NA,NA,NA,NA,NA
+Cadastro ou levantamento de famílias interessadas em programas habitacionais - existência,NA,NA,NA,MHAB18,B0514
+NA,Em que ano foi realizado,NA,NA,MHAB181,B05141
+NA,O cadastro é informatizado,NA,NA,MHAB182,B05142
+NA,O cadastro inclui a natureza do benefício habitacional pretendido pelas famílias,NA,NA,MHAB183,B05143
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+"(*) Não soube informar - sabe que existe, mas não soube informar.",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+"3.4 Favelas, cortiços e loteamentos irregulares",NA,NA,NA,NA,NA
+Existem no município,NA,NA,NA,NA,NA
+NA,"Favelas, mocambos, palafitas ou assemelhados",NA,NA,MHAB191,B05151
+NA,"Cortiços, casas de cômodos ou cabeças-de-porco",NA,NA,MHAB192,B05152
+NA,Loteamentos irregulares e/ou clandestinos,NA,NA,MHAB193,B05153
+NA,Ocupações de terrenos ou prédios por movimentos de moradia,NA,NA,MHAB194,B05154
+NA,Nenhum dos itens,NA,NA,MHAB195,B05155
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+3.5 Programas ou ações na área de habitação,NA,NA,NA,NA,NA
+"Foram realizados pela prefeitura, no ano de 2015 e/ou 2016, programas ou ações de",NA,NA,NA,NA,NA
+NA,Construção de unidades habitacionais,NA,NA,MHAB201,B05161
+NA,Aquisição de unidades habitacionais,NA,NA,MHAB202,B05162
+NA,Melhoria de unidades habitacionais,NA,NA,MHAB203,B05163
+NA,Oferta de material de construção,NA,NA,MHAB204,B05164
+NA,Oferta de lotes,NA,NA,MHAB205,B05165
+NA,Regularização fundiária,NA,NA,MHAB206,B05166
+NA,Urbanização de assentamentos,NA,NA,MHAB207,B05167
+NA,Nenhum dos programas ou ações,NA,NA,MHAB208,B05168
+A prefeitura tem algum programa que conceda o benefício do aluguel social,NA,NA,NA,MHAB21,B0517
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+4. TRANSPORTE,NA,NA,NA,NA,NA
+4.1 Órgão gestor e Plano Municipal de Transporte,NA,NA,NA,subtítulo link,NA
+4.2 Conselho e Fundo Municipal de Transporte,NA,NA,NA,subtítulo link,NA
+4.3 Serviços de transporte,NA,NA,NA,subtítulo link,NA
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+4. TRANSPORTE,NA,NA,NA,NA,NA
+4.1 Órgão gestor e Plano Municipal de Transporte,NA,NA,NA,NA,NA
+Caracterização do órgão gestor,NA,NA,NA,MTRA01,B0601
+Sexo do(a) titular do órgão gestor,NA,NA,NA,MTRA03,B0603
+Idade do(a) titular do órgão gestor,NA,NA,NA,MTRA04,B0604
+Escolaridade do(a) titular do órgão gestor,NA,NA,NA,MTRA06,B0605
+NA,NA,NA,NA,NA,NA
+Plano Municipal de Transporte - existência,NA,NA,NA,MTRA07,B0606
+NA,Aspectos do Plano Municipal de Transporte,NA,NA,NA,NA
+NA,NA,A política de circulação viária e de transportes do município,NA,MTRA081,B06071
+NA,NA,"A estrutura e a forma de organização do sistema de transporte de passageiros, bem como suas regras básicas de funcionamento",NA,MTRA082,B06072
+NA,NA,A política tarifária,NA,MTRA083,B06073
+NA,NA,"A estrutura, a forma de organização e as normas de utilização do espaço viário de uso público",NA,MTRA084,B06074
+NA,NA,O uso pelo pedestre e pelo ciclista do espaço viário de uso público,NA,MTRA085,B06075
+NA,NA,A inclusão de pessoas com deficiência na rede viária e no sistema de transporte,NA,MTRA086,B06076
+NA,NA,Outros,NA,MTRA087,B06077
+NA,NA,NA,NA,NA,NA
+O município realizou alguma Conferência Municipal de Transporte nos últimos 4 anos,NA,NA,NA,MTRA09,B0608
+NA,Foram consideradas como elementos de referência para a elaboração e desenvolvimento do Plano Municipal de Transporte as deliberações das conferências realizadas,NA,NA,MTRA091,B06081
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+"(2) Sem gestor - apesar de ter estrutura para a política, no momento da coleta da informação não tinha gestor nomeado.",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+4.2 Conselho e Fundo Municipal de Transporte,NA,NA,NA,NA,NA
+O município possui Conselho Municipal de Transporte ou similar,NA,NA,NA,MTRA10,B0609
+NA,Ano de criação,NA,NA,MTRA101,B06091
+NA,Formação do conselho,NA,NA,MTRA102,B06092
+NA,Caráter do conselho,NA,NA,NA,NA
+NA,NA,Consultivo,NA,MTRA111,B06101
+NA,NA,Deliberativo,NA,MTRA112,B06102
+NA,NA,Normativo,NA,MTRA113,B06103
+NA,NA,Fiscalizador,NA,MTRA114,B06104
+NA,Quantidade de reuniões realizadas pelo Conselho Municipal de Transporte nos últimos 12 meses,NA,NA,MTRA12,B0611
+NA,NA,NA,NA,NA,NA
+Fundo Municipal de Transporte - existência,NA,NA,NA,MTRA16,B0612
+NA,O conselho gestor do Fundo é o Conselho Municipal de Transporte,NA,NA,MTRA161,B06121
+NA,O fundo tem financiado ações e projetos para questões do transporte nos últimos 12 meses,NA,NA,MTRA17,B0613
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+"(*) Não soube informar - sabe que existe, mas não soube informar.",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+4.3 Serviços de transporte,NA,NA,NA,NA,NA
+Serviços regulares de transporte de passageiros existentes no município,NA,NA,NA,NA,NA
+NA,Barco,NA,NA,MTRA181,B06141
+NA,Metrô,NA,NA,MTRA182,B06142
+NA,Mototáxi,NA,NA,MTRA183,B06143
+NA,Táxi,NA,NA,MTRA184,B06144
+NA,Trem,NA,NA,MTRA185,B06145
+NA,Van,NA,NA,MTRA186,B06146
+NA,Avião,NA,NA,MTRA187,B06147
+NA,Nenhum dos relacionados,NA,NA,MTRA188,B06148
+NA,NA,NA,NA,NA,NA
+Transporte coletivo por ônibus intramunicipal,NA,NA,NA,MTRA19,B0615
+NA,Tipo de regulamentação,NA,NA,NA,NA
+NA,NA,Concessão,NA,MTRA1911,B061511
+NA,NA,NA,Concedida através de licitação,MTRA192,B06152
+NA,NA,Permissão,NA,MTRA1912,B061512
+NA,NA,NA,Concedida através de licitação,MTRA193,B06153
+NA,NA,Autorização,NA,MTRA1913,B061513
+NA,NA,Serviço prestado diretamente pela prefeitura,NA,MTRA1914,B061514
+NA,NA,Não regulamentado,NA,MTRA1915,B061515
+NA,Passageiros que possuem isenção formal da tarifa de ônibus,NA,NA,NA,NA
+NA,NA,Maiores de 60/65 anos,NA,MTRA201,B06161
+NA,NA,Estudantes da rede pública,NA,MTRA202,B06162
+NA,NA,Estudantes da rede privada,NA,MTRA203,B06163
+NA,NA,Carteiros,NA,MTRA204,B06164
+NA,NA,Pessoas com deficiência,NA,MTRA205,B06165
+NA,NA,Policiais,NA,MTRA206,B06166
+NA,NA,Professores,NA,MTRA207,B06167
+NA,NA,Crianças menores de 5 anos,NA,MTRA208,B06168
+NA,NA,Outros,NA,MTRA209,B06169
+NA,NA,Nenhum passageiro,NA,MTRA2010,B061610
+NA,Frota de ônibus municipais adaptada para pessoas com deficiência ou mobilidade reduzida,NA,NA,MTRA21,B0617
+NA,Tipo de adaptação adotada para o embarque e desembarque,NA,NA,NA,NA
+NA,NA,Piso baixo,NA,MTRA221,B06181
+NA,NA,Piso alto com acesso realizado por plataforma de embarque/desembarque,NA,MTRA222,B06182
+NA,NA,Piso alto equipado com plataforma elevatória veicular,NA,MTRA223,B06183
+NA,NA,Não sabe,NA,MTRA224,B06184
+NA,NA,NA,NA,NA,NA
+Transporte coletivo por ônibus intermunicipal,NA,NA,NA,MTRA23,B0619
+NA,"Este transporte coletivo atende também ao deslocamento entre bairros, distritos, localidades dentro do município",NA,NA,MTRA231,B06191
+NA,NA,NA,NA,NA,NA
+Ciclovia no município,NA,NA,NA,MTRA24,B0620
+Bicicletário no município,NA,NA,NA,MTRA25,B0621
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+5. AGROPECUÁRIA,NA,NA,NA,NA,NA
+5.1 Órgão gestor da política agropecuária,NA,NA,NA,subtítulo link,NA
+5.2 Conselho Municipal de Desenvolvimento Rural,NA,NA,NA,subtítulo link,NA
+5.3 Programas ou ações no setor agropecuário,NA,NA,NA,subtítulo link,NA
+5.4 Legislação sobre solo rural,NA,NA,NA,subtítulo link,NA
+5.5 Programas para agroindústria e promoção e apoio a festividades e premiação,NA,NA,NA,subtítulo link,NA
+5.6 Apoio às atividades agropecuárias,NA,NA,NA,subtítulo link,NA
+5.7 Apoio ao associativismo,NA,NA,NA,subtítulo link,NA
+5.8 Infraestrutura,NA,NA,NA,subtítulo link,NA
+"5.9 Programa ou ação de aquisição de produtos e vacinação de rebanho, Serviço de Inspeção Municipal (SIM) e abatedouros",NA,NA,NA,subtítulo link,NA
+5.10 Cadastros sobre o setor agropecuário e agroindústrias,NA,NA,NA,subtítulo link,NA
+5.11 Informações estatísticas da agropecuária e conhecimento de atividade de aquicultura e/ou pesca,NA,NA,NA,subtítulo link,NA
+5.12 Comissão Municipal de Estatísticas Agropecuárias (COMEA),NA,NA,NA,subtítulo link,NA
+5.13 Extração vegetal,NA,NA,NA,subtítulo link,NA
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+5. AGROPECUÁRIA,NA,NA,NA,NA,NA
+5.1 Órgão gestor da política agropecuária,NA,NA,NA,NA,NA
+Caracterização do órgão gestor,NA,NA,NA,MAGR01,B0701
+Secretaria ou setor a que está associada ou subordinada a agropecuária,NA,NA,NA,NA,NA
+NA,Meio Ambiente,NA,NA,MAGR021,B07021
+NA,Desenvolvimento econômico,NA,NA,MAGR022,B07022
+NA,Trabalho,NA,NA,MAGR023,B07023
+NA,Desenvolvimento rural,NA,NA,MAGR024,B07024
+NA,Abastecimento,NA,NA,MAGR025,B07025
+NA,Administração,NA,NA,MAGR026,B07026
+NA,Finanças,NA,NA,MAGR027,B07027
+NA,Pesca,NA,NA,MAGR028,B07028
+NA,Outra,NA,NA,MAGR029,B07029
+Sexo do(a) titular do órgão gestor,NA,NA,NA,MAGR04,B0704
+Idade do(a) titular do órgão gestor,NA,NA,NA,MAGR06,B0705
+Escolaridade do(a) titular do órgão gestor,NA,NA,NA,MAGR07,B0706
+NA,NA,NA,NA,NA,NA
+"A prefeitura possui, em seu quadro de funcionários efetivos, algum servidor com formação voltada para a agropecuária, no intuito de apoiar esta atividade no município",NA,NA,NA,MAGR08,B0707
+NA,Formação,NA,NA,NA,NA
+NA,NA,Agronomia,NA,MAGR0811,B070711
+NA,NA,Veterinária,NA,MAGR0812,B070712
+NA,NA,Zootecnia,NA,MAGR0813,B070713
+NA,NA,Curso técnico agrícola,NA,MAGR0814,B070714
+NA,NA,Outra,NA,MAGR0815,B070715
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+"(2) Sem gestor - apesar de ter estrutura para a política, no momento da coleta da informação não tinha gestor nomeado.",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+5.2 Conselho Municipal de Desenvolvimento Rural,NA,NA,NA,NA,NA
+O município possui Conselho Municipal de Desenvolvimento Rural,NA,NA,NA,MAGR09,B0708
+NA,Ano de criação,NA,NA,MAGR091,B07081
+NA,Formação do conselho,NA,NA,MAGR092,B07082
+NA,Caráter do conselho,NA,NA,NA,NA
+NA,NA,Consultivo,NA,MAGR101,B07091
+NA,NA,Deliberativo,NA,MAGR102,B07092
+NA,NA,Normativo,NA,MAGR103,B07093
+NA,NA,Fiscalizador,NA,MAGR104,B07094
+NA,Quantidade de reuniões realizadas pelo Conselho Municipal de Desenvolvimento Rural nos últimos 12 meses,NA,NA,MAGR11,B0710
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+"(*) Não soube informar - sabe que existe, mas não soube informar.",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+5.3 Programas ou ações no setor agropecuário,NA,NA,NA,NA,NA
+Programa ou ação de acesso facilitado aos produtores agropecuários desenvolvido pela prefeitura,NA,NA,NA,NA,NA
+NA,Sementes,NA,NA,MAGR151,B07111
+NA,NA,Forma de acesso,NA,NA,NA
+NA,NA,NA,Distribuição gratuita,MAGR15111,B0711111
+NA,NA,NA,Mais baratas,MAGR15112,B0711112
+NA,NA,NA,"A preço de mercado, porém financiadas",MAGR15113,B0711113
+NA,NA,NA,Outra forma,MAGR15114,B0711114
+NA,Mudas,NA,NA,MAGR152,B07112
+NA,NA,Forma de acesso,NA,NA,NA
+NA,NA,NA,Distribuição gratuita,MAGR15211,B0711211
+NA,NA,NA,Mais baratas,MAGR15212,B0711212
+NA,NA,NA,"A preço de mercado, porém financiadas",MAGR15213,B0711213
+NA,NA,NA,Outra forma,MAGR15214,B0711214
+NA,Adubos,NA,NA,MAGR153,B07113
+NA,NA,Forma de acesso,NA,NA,NA
+NA,NA,NA,Distribuição gratuita,MAGR15311,B0711311
+NA,NA,NA,Mais baratas,MAGR15312,B0711312
+NA,NA,NA,"A preço de mercado, porém financiadas",MAGR15313,B0711313
+NA,NA,NA,Outra forma,MAGR15314,B0711314
+NA,Ração ou forragem,NA,NA,MAGR154,B07114
+NA,NA,Forma de acesso,NA,NA,NA
+NA,NA,NA,Distribuição gratuita,MAGR15411,B0711411
+NA,NA,NA,Mais baratas,MAGR15412,B0711412
+NA,NA,NA,"A preço de mercado, porém financiadas",MAGR15413,B0711413
+NA,NA,NA,Outra forma,MAGR15414,B0711414
+NA,Alevinos,NA,NA,MAGR155,B07115
+NA,NA,Forma de acesso,NA,NA,NA
+NA,NA,NA,Distribuição gratuita,MAGR15511,B0711511
+NA,NA,NA,Mais baratas,MAGR15512,B0711512
+NA,NA,NA,"A preço de mercado, porém financiadas",MAGR15513,B0711513
+NA,NA,NA,Outra forma,MAGR15514,B0711514
+NA,Outros insumos,NA,NA,MAGR156,B07116
+NA,NA,NA,NA,NA,NA
+Programa ou ação para disponibilizar maquinário aos produtores agropecuários desenvolvido pela prefeitura,NA,NA,NA,NA,NA
+NA,Cessão temporária gratuita,NA,NA,MAGR161,B07121
+NA,Aluguel,NA,NA,MAGR162,B07122
+NA,Outro,NA,NA,MAGR163,B07123
+NA,Nenhum programa ou ação,NA,NA,MAGR164,B07124
+NA,NA,NA,NA,NA,NA
+A prefeitura desenvolve programa ou ação de estímulo à,NA,NA,NA,NA,NA
+NA,Agricultura orgânica,NA,NA,MAGR171,B07131
+NA,Agricultura familiar,NA,NA,MAGR172,B07132
+NA,Aquicultura,NA,NA,MAGR173,B07133
+NA,Pesca,NA,NA,MAGR174,B07134
+NA,Produção de hortas comunitárias,NA,NA,MAGR175,B07135
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+5.4 Legislação sobre solo rural,NA,NA,NA,NA,NA
+"Com relação ao solo rural, existe legislação municipal que trate",NA,NA,NA,NA,NA
+NA,Do parcelamento do solo,NA,NA,MAGR181,B07141
+NA,Do zoneamento ou uso e ocupação do solo,NA,NA,MAGR182,B07142
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+5.5 Programas para agroindústria e promoção e apoio a festividades e premiação,NA,NA,NA,NA,NA
+A prefeitura desenvolve programa ou ação para estimular a agroindústria,NA,NA,NA,MAGR19,B0715
+NA,NA,NA,NA,NA,NA
+A prefeitura promove ou apoia,NA,NA,NA,NA,NA
+NA,Festividades periódicas relacionadas à atividade agropecuária,NA,NA,MAGR201,B07161
+NA,Premiação ou forma de reconhecimento aos melhores produtores agropecuários do município,NA,NA,MAGR202,B07162
+NA,NA,NA,NA,NA,NA
+A prefeitura desenvolve programa ou ação de prevenção contra problemas climáticos para o setor agropecuário,NA,NA,NA,MAGR21,B0717
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+5.6 Apoio às atividades agropecuárias,NA,NA,NA,NA,NA
+Órgão público que atue na assistência técnica e/ou extensão rural no município,NA,NA,NA,NA,NA
+NA,Órgão municipal,NA,NA,MAGR221,B07181
+NA,Órgão estadual,NA,NA,MAGR222,B07182
+NA,Órgão federal,NA,NA,MAGR223,B07183
+NA,Não existe,NA,NA,MAGR224,B07184
+NA,NA,NA,NA,NA,NA
+"Instituições que prestam apoio às atividades agropecuárias, seja em assistência técnica, extensão rural ou áreas correlatas que possuem convênio com a prefeitura",NA,NA,NA,MAGR23,B0719
+NA,NA,NA,NA,NA,NA
+"Prestadores de serviços de assistência técnica e/ou extensão rural para o setor agropecuário, contratados ou parceiros da prefeitura",NA,NA,NA,NA,NA
+NA,Empresa Privada,NA,NA,MAGR241,B07201
+NA,Organização não governamental,NA,NA,MAGR242,B07202
+NA,Outro,NA,NA,MAGR243,B07203
+NA,Não contratou,NA,NA,MAGR244,B07204
+NA,NA,NA,NA,NA,NA
+A prefeitura desenvolve programa ou ação,NA,NA,NA,NA,NA
+NA,De cunho social em apoio específico ao produtor agropecuário,NA,NA,MAGR251,B07211
+NA,NA,Área,NA,NA,NA
+NA,NA,NA,Educação,MAGR25111,B0721111
+NA,NA,NA,Saúde ou higiene,MAGR25112,B0721112
+NA,NA,NA,Distribuição de alimentos,MAGR25113,B0721113
+NA,NA,NA,Outra forma,MAGR25114,B0721114
+NA,Para fomentar o artesanato junto às comunidades rurais,NA,NA,MAGR252,B07212
+NA,NA,Área,NA,NA,NA
+NA,NA,NA,Capacitação,MAGR25211,B0721211
+NA,NA,NA,Apoio à comercialização,MAGR25212,B0721212
+NA,NA,NA,Estímulo ao associativismo,MAGR25213,B0721213
+NA,NA,NA,Outra,MAGR25214,B0721214
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+5.7 Apoio ao associativismo,NA,NA,NA,NA,NA
+"A prefeitura desenvolve programa ou ação para estímulo ao associativismo (associação de produtores, cooperativas etc.)",NA,NA,NA,MAGR26,B0722
+NA,NA,NA,NA,NA,NA
+Entidades de associativismo ou representação de produtores agropecuários com registro oficial na prefeitura,NA,NA,NA,NA,NA
+NA,Sindicatos rurais,NA,NA,MAGR271,B07231
+NA,Associações de produtores,NA,NA,MAGR272,B07232
+NA,Cooperativas,NA,NA,MAGR273,B07233
+NA,Não possui registro,NA,NA,MAGR274,B07234
+NA,NA,NA,NA,NA,NA
+Entidades de associativismo ou representação de produtores agropecuários que atuam no município,NA,NA,NA,NA,NA
+NA,Sindicatos rurais,NA,NA,MAGR281,B07241
+NA,Associações de produtores,NA,NA,MAGR282,B07242
+NA,Cooperativas,NA,NA,MAGR283,B07243
+NA,Outras,NA,NA,MAGR284,B07244
+NA,Nenhuma entidade,NA,NA,MAGR285,B07245
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+5.8 Infraestrutura,NA,NA,NA,NA,NA
+"Infraestrutura disponibilizada pela prefeitura, de uso exclusivo de produtores agropecuários, para estimular a venda direta de seus produtos à população (consumidor final)",NA,NA,NA,NA,NA
+NA,Centro de comercialização de produtores,NA,NA,MAGR291,B07251
+NA,Feira de produtores,NA,NA,MAGR292,B07252
+NA,Outra,NA,NA,MAGR293,B07253
+NA,Nenhuma infraestrutura,NA,NA,MAGR294,B07254
+NA,NA,NA,NA,NA,NA
+Infraestrutura de comercialização de produtos agropecuários existente no município,NA,NA,NA,NA,NA
+NA,Centro de comercialização,NA,NA,MAGR301,B07261
+NA,Feiras,NA,NA,MAGR302,B07262
+NA,Outra,NA,NA,MAGR303,B07263
+NA,Nenhuma infraestrutura,NA,NA,MAGR304,B07264
+NA,NA,NA,NA,NA,NA
+A prefeitura possui parque de exposição próprio para uso do produtor agropecuário,NA,NA,NA,MAGR31,B0727
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+"5.9 Programa ou ação de aquisição de produtos e vacinação de rebanho, Serviço de Inspeção Municipal (SIM) e abatedouros",NA,NA,NA,NA,NA
+Programa ou ação de aquisição de produtos agropecuários do município desenvolvidos pela prefeitura,NA,NA,NA,NA,NA
+NA,Aquisição diretamente dos produtores,NA,NA,MAGR321,B07281
+NA,"Aquisição através de entidades (associações, cooperativas etc.)",NA,NA,MAGR322,B07282
+NA,Programa de Aquisição de Alimentos da Agricultura Familiar (PAA),NA,NA,MAGR323,B07283
+NA,Outro,NA,NA,MAGR324,B07284
+NA,Nenhum programa ou ação,NA,NA,MAGR325,B07285
+NA,NA,NA,NA,NA,NA
+Programa ou ação para vacinação de rebanho,NA,NA,NA,NA,NA
+NA,Vacinação gratuita de rebanhos,NA,NA,MAGR331,B07291
+NA,Acesso a vacinas mais baratas ou financiadas,NA,NA,MAGR332,B07292
+NA,Outro,NA,NA,MAGR333,B07293
+NA,Nenhum programa ou ação,NA,NA,MAGR334,B07294
+NA,NA,NA,NA,NA,NA
+"O município possui o Serviço de Inspeção Municipal (SIM) implementado, de modo a controlar a qualidade dos produtos de origem animal",NA,NA,NA,MAGR34,B0730
+NA,NA,NA,NA,NA,NA
+A prefeitura possui abatedouro municipal,NA,NA,NA,MAGR35,B0731
+NA,Abateu animal nos últimos 12 meses,NA,NA,MAGR351,B07311
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+5.10 Cadastros sobre o setor agropecuário e agroindústrias,NA,NA,NA,NA,NA
+Cadastro sobre o setor agropecuário existente na prefeitura,NA,NA,NA,NA,NA
+NA,De produtores agropecuários,NA,NA,MAGR361,B07321
+NA,De imóveis rurais,NA,NA,MAGR362,B07322
+NA,De associações de produtores,NA,NA,MAGR363,B07323
+NA,De cooperativas,NA,NA,MAGR364,B07324
+NA,Outros,NA,NA,MAGR365,B07325
+NA,Nenhum cadastro,NA,NA,MAGR366,B07326
+NA,NA,NA,NA,NA,NA
+Cadastro sobre agroindústrias que atuem no município existente na prefeitura,NA,NA,NA,NA,NA
+NA,De processamento de grãos,NA,NA,MAGR371,B07331
+NA,De processamento de frutas,NA,NA,MAGR372,B07332
+NA,De abatedouros,NA,NA,MAGR373,B07333
+NA,De laticínios,NA,NA,MAGR374,B07334
+NA,Outros,NA,NA,MAGR375,B07335
+NA,Nenhum cadastro,NA,NA,MAGR376,B07336
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+5.11 Informações estatísticas da agropecuária e conhecimento de atividade de aquicultura e/ou pesca,NA,NA,NA,NA,NA
+"A prefeitura possui algum servidor, em seu quadro efetivo, com a responsabilidade de levantar e arquivar informações estatísticas sobre a agropecuária municipal (área e produção agrícola, número de animais por rebanho etc.)",NA,NA,NA,MAGR38,B0734
+NA,NA,NA,NA,NA,NA
+A prefeitura efetivamente faz o levantamento de estatísticas sobre a agropecuária municipal,NA,NA,NA,MAGR39,B0735
+NA,Setor,NA,NA,NA,NA
+NA,NA,Agricultura,NA,MAGR3911,B073511
+NA,NA,Pecuária,NA,MAGR3912,B073512
+NA,NA,Outro,NA,MAGR3913,B073513
+NA,Periodicidade do levantamento,NA,NA,MAGR392,B07352
+NA,NA,NA,NA,NA,NA
+A prefeitura tem condições de informar estatísticas sobre os principais produtos agropecuários do município,NA,NA,NA,MAGR40,B0736
+NA,Setor,NA,NA,NA,NA
+NA,NA,Agricultura,NA,MAGR4011,B073611
+NA,NA,Pecuária,NA,MAGR4012,B073612
+NA,NA,Outro,NA,MAGR4013,B073613
+NA,NA,NA,NA,NA,NA
+A prefeitura tem conhecimento da existência da atividade de aquicultura e/ou pesca no município,NA,NA,NA,MAGR41,B0737
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+5.12 Comissão Municipal de Estatísticas Agropecuárias (COMEA),NA,NA,NA,NA,NA
+"A prefeitura conhece a Comissão Municipal de Estatísticas Agropecuárias (COMEA), coordenada pelo IBGE",NA,NA,NA,MAGR42,B0738
+NA,Participa das reuniões da COMEA,NA,NA,MAGR421,B07381
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+5.13 Extração vegetal,NA,NA,NA,NA,NA
+A prefeitura tem conhecimento da existência da atividade de extração vegetal no município,NA,NA,NA,MAGR43,B0739
+NA,NA,NA,NA,NA,NA
+A prefeitura possui algum programa ou ação de apoio à atividade de extração vegetal no município,NA,NA,NA,MAGR44,B0740
+NA,NA,NA,NA,NA,NA
+Centro de comercialização de produtos da extração vegetal no município,NA,NA,NA,MAGR45,B0741
+NA,NA,NA,NA,NA,NA
+Cadastro ligado à atividade da extração vegetal existente na prefeitura,NA,NA,NA,NA,NA
+NA,De pessoas que fazem extração vegetal,NA,NA,MAGR461,B07421
+NA,De associações ou cooperativas que fazem extração vegetal,NA,NA,MAGR462,B07422
+NA,Não possui cadastro,NA,NA,MAGR463,B07423
+NA,Não existe atividade de extração vegetal no município,NA,NA,MAGR464,B07424
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+6. MEIO AMBIENTE,NA,NA,NA,NA,NA
+6.1 Órgão gestor do meio ambiente,NA,NA,NA,subtítulo link,NA
+6.2 Recursos humanos na área do meio ambiente por vínculo e capacitação,NA,NA,NA,subtítulo link,NA
+6.3 Conselho e Fundo municipal de Meio Ambiente,NA,NA,NA,subtítulo link,NA
+6.4 Parcerias para a realização ou manutenção de ações na área do meio ambiente,NA,NA,NA,subtítulo link,NA
+6.5 Legislação ou instrumento de gestão ambiental,NA,NA,NA,subtítulo link,NA
+6.6 Plano de Gestão Integrada de Resíduos Sólidos,NA,NA,NA,subtítulo link,NA
+6.7 Programas em parceria com o Governo Federal,NA,NA,NA,subtítulo link,NA
+6.8 Pagamento de Serviços Ambientais,NA,NA,NA,subtítulo link,NA
+6.9 Impacto Ambiental e/ou processo/ação que resulte em impacto no ambiente,NA,NA,NA,subtítulo link,NA
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+6. MEIO AMBIENTE,NA,NA,NA,NA,NA
+6.1 Órgão gestor do meio ambiente,NA,NA,NA,NA,NA
+Caracterização do órgão gestor,NA,NA,NA,MMAM01,B0801
+Sexo do(a) titular do órgão gestor,NA,NA,NA,MMAM03,B0805
+Idade do(a) titular do órgão gestor,NA,NA,NA,MMAM04,B0806
+Escolaridade do(a) titular do órgão gestor,NA,NA,NA,MMAM06,B0807
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+"(2) Sem gestor - apesar de ter estrutura para a política, no momento da coleta da informação não tinha gestor nomeado.",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+6.2 Recursos humanos na área do meio ambiente por vínculo e capacitação,NA,NA,NA,NA,NA
+NA,Estatutários,NA,NA,MMAM071,B08081
+NA,Celetistas,NA,NA,MMAM072,B08082
+NA,Somente comissionados,NA,NA,MMAM073,B08083
+NA,Estagiários,NA,NA,MMAM074,B08084
+NA,Sem vínculo permanente,NA,NA,MMAM075,B08085
+Total¹,NA,NA,NA,MMAM076,B08086
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+(1) Inclusive os sem declaração de vínculo.,NA,NA,NA,NA,NA
+"(*) Não soube informar - sabe que existe, mas não soube informar.",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+Nos últimos quatro anos servidores do município participaram de capacitação promovida pelo governo federal na área de meio ambiente,NA,NA,NA,MMAM08,B0809
+Em qual(is) área(s) temática(s) se deu(ram) essa(s) capacitação(ões),NA,NA,NA,NA,NA
+NA,Estruturação da gestão municipal de meio ambiente,NA,NA,MMAM091,B08101
+NA,Licenciamento,NA,NA,MMAM092,B08102
+NA,Educação ambiental,NA,NA,MMAM093,B08103
+NA,Educação ambiental voltada para a agricultura familiar,NA,NA,MMAM094,B08104
+NA,Cadastro Ambiental Rural,NA,NA,MMAM095,B08105
+NA,Resíduos Sólidos,NA,NA,MMAM096,B08106
+NA,Produção e consumo sustentáveis,NA,NA,MMAM097,B08107
+NA,Mudança do clima,NA,NA,MMAM098,B08108
+NA,Recursos Hídricos,NA,NA,MMAM099,B08109
+NA,Participação social em fóruns e colegiados de meio ambiente,NA,NA,MMAM0910,B081010
+NA,Outras,NA,NA,MMAM0911,B081011
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+6.3 Conselho e Fundo municipal de Meio Ambiente,NA,NA,NA,NA,NA
+O município possui Conselho Municipal de Meio Ambiente ou similar,NA,NA,NA,MMAM10,B0811
+NA,Ano de criação,NA,NA,MMAM101,B08111
+NA,Formação do conselho,NA,NA,MMAM102,B08112
+NA,Caráter do conselho,NA,NA,NA,NA
+NA,NA,Consultivo,NA,MMAM111,B08121
+NA,NA,Deliberativo,NA,MMAM112,B08122
+NA,NA,Normativo,NA,MMAM113,B08123
+NA,NA,Fiscalizador,NA,MMAM114,B08124
+NA,Quantidade de reuniões realizadas pelo Conselho Municipal de Meio Ambiente nos últimos 12 meses,NA,NA,MMAM12,B0813
+NA,NA,NA,NA,NA,NA
+A área responsável pelo tema meio ambiente dispõe de recursos financeiros específicos para serem utilizados no desenvolvimento de suas ações,NA,NA,NA,MMAM16,B0814
+NA,NA,NA,NA,NA,NA
+O município possui Fundo Municipal de Meio Ambiente ou similar,NA,NA,NA,MMAM17,B0815
+NA,O conselho gestor do Fundo é o Conselho Municipal de Meio Ambiente ou similar,NA,NA,MMAM171,B08151
+NA,No ano de 2016 foi utilizado recurso do Fundo Municipal de Meio Ambiente para ações ambientais,NA,NA,MMAM18,B0816
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+"(*) Não soube informar - sabe que existe, mas não soube informar.",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+6.4 Parcerias para a realização ou manutenção de ações na área do meio ambiente,NA,NA,NA,NA,NA
+"O município participa de consórcio (público ou administrativo), convênio de parceria com o setor privado e/ou recebe apoio do setor privado e/ou de comunidades, que contribua para a realização ou manutenção de ações na área de meio ambiente",NA,NA,NA,NA,NA
+NA,Consórcio Público,NA,NA,NA,NA
+NA,NA,Intermunicipal,NA,MMAM191,B08171
+NA,NA,Estado,NA,MMAM192,B08172
+NA,NA,União,NA,MMAM193,B08173
+NA,Consórcio administrativo,NA,NA,NA,NA
+NA,NA,Intermunicipal,NA,MMAM194,B08174
+NA,NA,Estado,NA,MMAM195,B08175
+NA,NA,União,NA,MMAM196,B08176
+NA,Convênio de parceria com o setor privado,NA,NA,MMAM197,B08177
+NA,Apoio do setor privado ou de comunidades,NA,NA,MMAM198,B08178
+NA,Não participa,NA,NA,MMAM199,B08179
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+6.5 Legislação ou instrumento de gestão ambiental,NA,NA,NA,NA,NA
+"Legislação ou instrumento de gestão ambiental existente no município, mesmo que esteja inserido na Lei Orgânica, Plano Diretor, Código Ambiental, etc",NA,NA,NA,NA,NA
+NA,Sobre coleta seletiva de resíduos sólidos domésticos,NA,NA,MMAM201,B081801
+NA,NA,Ano de criação,NA,MMAM20011,B0818011
+NA,Sobre saneamento básico,NA,NA,MMAM202,B08182
+NA,NA,Ano de criação,NA,MMAM2021,B081821
+NA,Sobre gestão de bacias hidrográficas,NA,NA,MMAM203,B08183
+NA,NA,Ano de criação,NA,MMAM2031,B081831
+NA,Sobre área e/ou zona de proteção ou controle ambiental,NA,NA,MMAM204,B08184
+NA,NA,Ano de criação,NA,MMAM2041,B081841
+NA,Sobre destino das embalagens utilizadas em produtos agrotóxicos,NA,NA,MMAM205,B08185
+NA,NA,Ano de criação,NA,MMAM2051,B081851
+NA,Sobre poluição do ar,NA,NA,MMAM206,B08186
+NA,NA,Ano de criação,NA,MMAM2061,B081861
+NA,Sobre permissão de atividades extrativas minerais,NA,NA,MMAM207,B08187
+NA,NA,Ano de criação,NA,MMAM2071,B081871
+NA,Sobre fauna silvestre,NA,NA,MMAM208,B08188
+NA,NA,Ano de criação,NA,MMAM2081,B081881
+NA,Sobre florestas,NA,NA,MMAM209,B08189
+NA,NA,Ano de criação,NA,MMAM2091,B081891
+NA,Sobre proteção à biodiversidade,NA,NA,MMAM2010,B081810
+NA,NA,Ano de criação,NA,MMAM20101,B0818101
+NA,Sobre adaptação e mitigação de mudança do clima,NA,NA,MMAM2011,B081811
+NA,NA,Ano de criação,NA,MMAM20111,B0818111
+NA,Nenhuma legislação citada,NA,NA,MMAM2012,B081812
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+6.6 Plano de Gestão Integrada de Resíduos Sólidos,NA,NA,NA,NA,NA
+"O município possui Plano de Gestão Integrada de Resíduos Sólidos, nos termos da Política Nacional de Resíduos Sólidos",NA,NA,NA,MMAM21,B0819
+NA,Esse plano abrange apenas esse município,NA,NA,MMAM211,B08191
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+6.7 Programas em parceria com o Governo Federal,NA,NA,NA,NA,NA
+Programas implementados pelo governo municipal em parceria com o Governo Federal,NA,NA,NA,NA,NA
+NA,Coletivo Educador,NA,NA,MMAM221,B08201
+NA,Sala verde,NA,NA,MMAM222,B08202
+NA,Circuito Tela Verde,NA,NA,MMAM223,B08203
+NA,Etapa municipal da Conferência Infanto-Juvenil pelo Meio Ambiente,NA,NA,MMAM224,B08204
+NA,Educação ambiental no Plano de Gestão Integrada de Resíduos Sólidos – PGIRS,NA,NA,MMAM225,B08205
+NA,"Sustentabilidade ambiental das instituições públicas, como a Agenda Ambiental na Administração Pública - A3P",NA,NA,MMAM226,B08206
+NA,Programa de Educação Ambiental e Agricultura Familiar – PEAAF,NA,NA,MMAM227,B08207
+NA,Etapa municipal da Conferência Nacional de Meio Ambiente,NA,NA,MMAM228,B08208
+NA,Nenhum dos programas,NA,NA,MMAM229,B08209
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+6.8 Pagamento de Serviços Ambientais,NA,NA,NA,NA,NA
+O município paga diretamente por serviços ambientais – PSA,NA,NA,NA,MMAM23,B0821
+NA,Fonte de recursos nos últimos 12 meses,NA,NA,NA,NA
+NA,NA,Orçamento municipal,NA,MMAM2311,B082111
+NA,NA,Governo Federal,NA,MMAM2312,B082112
+NA,NA,Governo Estadual,NA,MMAM2313,B082113
+NA,NA,Iniciativa privada,NA,MMAM2314,B082114
+NA,NA,ONG,NA,MMAM2315,B082115
+NA,NA,Doações,NA,MMAM2316,B082116
+NA,NA,Outros,NA,MMAM2317,B082117
+NA,Serviço(s) ambiental(is) abrangido(s),NA,NA,NA,NA
+NA,NA,Pagamento por ações/iniciativas que promovam a conservação e a recuperação ou melhoramento da quantidade e da qualidade dos recursos hídricos,NA,MMAM241,B08221
+NA,NA,Pagamento por ações/iniciativas de conservação e preservação da vegetação nativa e da vida silvestre,NA,MMAM242,B08222
+NA,NA,"Pagamento por ações/iniciativas que promovam a conservação, a recuperação ou preservação do ambiente natural nas áreas de Unidades de Conservação, em suas respectivas zonas de amortecimento e nas Terras Indígenas",NA,MMAM243,B08223
+NA,NA,"Pagamento por ações/iniciativas de recuperação e conservação dos solos e recomposição da cobertura vegetal e de áreas degradadas, através do plantio de espécies nativas em sistema agroflorestal",NA,MMAM244,B08224
+NA,NA,"Pagamento por ações/iniciativas de conservação de remanescentes da vegetação em áreas urbanas, de importância para a manutenção e melhoramento da qualidade do ar, dos recursos hídricos e da qualidade de vida da população",NA,MMAM245,B08225
+NA,NA,"Pagamento por ações/iniciativas que visem especificamente a captura e retenção de carbono, com objetivo de mitigação das mudanças climáticas (conservação/restauração de ecossistemas naturais, recuperação de áreas degradadas, e adoção de práticas de manejo de sistemas agrícolas, agroflorestais e silvipastoris)",NA,MMAM246,B08226
+NA,NA,Outros,NA,MMAM247,B08227
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+6.9 Impacto Ambiental e/ou processo/ação que resulte em impacto no ambiente,NA,NA,NA,NA,NA
+Observação no município da ocorrência de algum impacto ambiental e/ou processo/ação que resulte em impacto no ambiente nos últimos 24 meses,NA,NA,NA,MMAM25,B0823
+NA,Impactos ambientais e/ou processos/ações de maior ocorrência,NA,NA,NA,NA
+NA,NA,"Condições climáticas extremas (secas, enxurradas)",NA,MMAM261,B08241
+NA,NA,Poluição do ar,NA,MMAM262,B08242
+NA,NA,Poluição de algum corpo d’água,NA,MMAM263,B08243
+NA,NA,Assoreamento de algum corpo d’água,NA,MMAM264,B08244
+NA,NA,Diminuição de vazão de algum corpo d’água,NA,MMAM265,B08245
+NA,NA,Desmatamentos,NA,MMAM266,B08246
+NA,NA,Queimadas,NA,MMAM267,B08247
+NA,NA,"Contaminação do solo (por agrotóxicos, fertilizantes)",NA,MMAM268,B08248
+NA,NA,"Perda de solos por erosão e/ou desertificação (voçorocas, arenização)",NA,MMAM269,B08249
+NA,NA,Degradação de áreas legalmente protegidas,NA,MMAM2610,B082410
+NA,NA,Diminuição da biodiversidade (fauna e flora),NA,MMAM2611,B082411
+NA,NA,Existência de moradia em situação de risco ambiental,NA,MMAM2612,B082412
+NA,NA,Falta de saneamento (destinação inadequada do esgoto doméstico),NA,MMAM2613,B082413
+NA,NA,Outros,NA,MMAM2614,B082414
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+7. GESTÃO DE RISCOS E RESPOSTA A DESASTRES,NA,NA,NA,NA,NA
+7.1 Seca,NA,NA,NA,NA,NA
+7.2 Alagamentos e processo erosivo,NA,NA,NA,subtítulo link,NA
+7.3 Enchente ou inundação gradual,NA,NA,NA,subtítulo link,NA
+7.4 Enxurrada ou inundação brusca,NA,NA,NA,subtítulo link,NA
+7.5 Escorregamento ou deslizamento de encosta,NA,NA,NA,subtítulo link,NA
+7.6 Gerenciamento de riscos,NA,NA,NA,subtítulo link,NA
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+7. GESTÃO DE RISCOS E RESPOSTA A DESASTRES,NA,NA,NA,NA,NA
+7.1 Seca,NA,NA,NA,NA,NA
+O município foi atingido pela seca nos últimos 4 anos,NA,NA,NA,MGRD01,B0901
+NA,Ano em que aconteceu a seca de maior impacto para o município,NA,NA,MGRD02,B0902
+NA,No ano de seca de maior impacto para o município ocorreram,NA,NA,NA,NA
+NA,NA,Perdas financeiras,NA,MGRD031,B09031
+NA,NA,Perdas humanas,NA,MGRD032,B09032
+NA,NA,Perdas de animais,NA,MGRD033,B09033
+NA,NA,Perdas ambientais,NA,MGRD034,B09034
+NA,NA,Perda ou redução da produção agrícola,NA,MGRD035,B09035
+NA,NA,Surgimento ou aumento de área de desertificação,NA,MGRD036,B09036
+NA,NA,Concentração de poluentes na água exigindo ampliação na captação e no tratamento da água,NA,MGRD037,B09037
+NA,NA,Outras,NA,MGRD038,B09038
+NA,NA,Não sabe informar,NA,MGRD039,B09039
+NA,O que está sendo feito no município para evitar ou minimizar os danos causados pela seca,NA,NA,NA,NA
+NA,NA,Construção de cisternas,NA,MGRD041,B09041
+NA,NA,Construção de açudes,NA,MGRD042,B09042
+NA,NA,Construção de barragens,NA,MGRD043,B09043
+NA,NA,Construção de poços,NA,MGRD044,B09044
+NA,NA,Revegetação,NA,MGRD045,B09045
+NA,NA,"Incentivo público à agricultura adaptada ao clima e solo da região, com sistemas de irrigação",NA,MGRD046,B09046
+NA,NA,Distribuição regular de água através de carros-pipa em épocas de estiagem (situações de emergência),NA,MGRD047,B09047
+NA,NA,"Ações de uso sustentável dos recursos naturais (fontes de energia eólica ou solar, planos de bacia, programas de conscientização e sensibilização, etc.)",NA,MGRD048,B09048
+NA,NA,Outras,NA,MGRD049,B09049
+NA,NA,Não sabe informar,NA,MGRD0410,B090410
+NA,NA,NA,NA,NA,NA
+O município possui Plano de Contingência e/ou Preservação para a seca,NA,NA,NA,MGRD05,B0905
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+7.2 Alagamentos e processo erosivo,NA,NA,NA,NA,NA
+O município foi atingido por alagamentos nos últimos 4 anos,NA,NA,NA,MGRD06,B0906
+O município foi atingido por processo erosivo acelerado nos últimos 4 anos,NA,NA,NA,MGRD07,B0907
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+7.3 Enchente ou inundação gradual,NA,NA,NA,NA,NA
+O município foi atingido por enchentes ou inundações graduais nos últimos 4 anos,NA,NA,NA,MGRD08,B0908
+Em que ano aconteceu a enchente ou inundação gradual de maior impacto para o município,NA,NA,NA,MGRD09,B0909
+No ano de enchente ou inundação gradual de maior impacto para o município,NA,NA,NA,NA,NA
+NA,Edificações foram atingidas,NA,NA,MGRD101,B09101
+NA,NA,Área atingida,NA,MGRD1011,B091011
+NA,Pessoas foram desalojadas ou ficaram desabrigadas,NA,NA,MGRD102,B09102
+NA,NA,Área de desalojamento ou desabrigo,NA,MGRD1021,B091021
+NA,Ocorreram óbitos,NA,NA,MGRD103,B09103
+NA,NA,Área dos óbitos,NA,MGRD1031,B091031
+NA,Áreas do município em que ocorreram as enchentes ou inundações graduais,NA,NA,NA,NA
+NA,NA,Naturalmente inundáveis,NA,MGRD1041,B091041
+NA,NA,Não usualmente inundáveis,NA,MGRD1042,B091042
+NA,NA,Com ocupações regulares,NA,MGRD1043,B091043
+NA,NA,Com ocupações irregulares,NA,MGRD1044,B091044
+NA,NA,Com existência de processo erosivo acelerado,NA,MGRD1045,B091045
+NA,NA,Outras áreas,NA,MGRD1046,B091046
+NA,NA,Não sabe,NA,MGRD1047,B091047
+NA,Ações para evitar ou minimizar os danos causados por enchentes ou inundações graduais,NA,NA,NA,NA
+NA,NA,Barragem à montante para equalização das cheias,NA,MGRD1051,B091051
+NA,NA,Construção de canais de macrodrenagens,NA,MGRD1052,B091052
+NA,NA,Construção de parque,NA,MGRD1053,B091053
+NA,NA,Construção de reservatórios de amortecimento de cheias,NA,MGRD1054,B091054
+NA,NA,Desassoreamento de corpos hídricos,NA,MGRD1055,B091055
+NA,NA,"Retificação de rios, aumento de calha ou desvio de cursos d’água",NA,MGRD1056,B091056
+NA,NA,Realocação da população que vive em área de risco,NA,MGRD1057,B091057
+NA,NA,Revegetação,NA,MGRD1058,B091058
+NA,NA,Revitalização de rios ou bacias,NA,MGRD1059,B091059
+NA,NA,Outra solução,NA,MGRD10510,B0910510
+NA,NA,Nenhuma intervenção,NA,MGRD10511,B0910511
+NA,NA,Não sabe,NA,MGRD10512,B0910512
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+7.4 Enxurrada ou inundação brusca,NA,NA,NA,NA,NA
+O município foi atingido por enxurradas ou inundações bruscas nos últimos 4 anos,NA,NA,NA,MGRD11,B0911
+Em que ano aconteceu a enxurrada ou inundação brusca de maior impacto para o município,NA,NA,NA,MGRD12,B0912
+No ano de enxurrada ou inundação brusca de maior impacto para o município,NA,NA,NA,NA,NA
+NA,Edificações foram atingidas,NA,NA,MGRD131,B09131
+NA,NA,Área atingida,NA,MGRD1311,B091311
+NA,Pessoas foram desalojadas ou ficaram desabrigadas,NA,NA,MGRD132,B09132
+NA,NA,Área de desalojamento ou desabrigo,NA,MGRD1321,B091321
+NA,Ocorreram óbitos,NA,NA,MGRD133,B09133
+NA,NA,Área dos óbitos,NA,MGRD1331,B091331
+NA,Áreas do município em que ocorreram as enxurradas ou inundações bruscas,NA,NA,NA,NA
+NA,NA,Naturalmente inundáveis,NA,MGRD1341,B091341
+NA,NA,Não usualmente inundáveis,NA,MGRD1342,B091342
+NA,NA,Com ocupações regulares,NA,MGRD1343,B091343
+NA,NA,Com ocupações irregulares,NA,MGRD1344,B091344
+NA,NA,Com existência de processo erosivo acelerado,NA,MGRD1345,B091345
+NA,NA,Outras áreas,NA,MGRD1346,B091346
+NA,NA,Não sabe,NA,MGRD1347,B091347
+NA,Ações para evitar ou minimizar os danos causados por enxurradas ou inundações bruscas,NA,NA,NA,NA
+NA,NA,Barragem à montante para equalização das cheias,NA,MGRD1351,B091351
+NA,NA,Construção de canais de macrodrenagens,NA,MGRD1352,B091352
+NA,NA,Construção de parque,NA,MGRD1353,B091353
+NA,NA,Construção de reservatórios de amortecimento de cheias,NA,MGRD1354,B091354
+NA,NA,Desassoreamento de corpos hídricos,NA,MGRD1355,B091355
+NA,NA,"Retificação de rios, aumento de calha ou desvio de cursos d’água",NA,MGRD1356,B091356
+NA,NA,Realocação da população que vive em área de risco,NA,MGRD1357,B091357
+NA,NA,Revegetação,NA,MGRD1358,B091358
+NA,NA,Revitalização de rios ou bacias,NA,MGRD1359,B091359
+NA,NA,Outra solução,NA,MGRD13510,B0913510
+NA,NA,Nenhuma intervenção,NA,MGRD13511,B0913511
+NA,NA,Não sabe,NA,MGRD13512,B0913512
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+7.5 Escorregamento ou deslizamento de encosta,NA,NA,NA,NA,NA
+O município foi atingido por escorregamentos ou deslizamentos de encostas nos últimos 4 anos,NA,NA,NA,MGRD14,B0914
+Ano em que aconteceu o escorregamento ou deslizamento de encosta de maior impacto para o município,NA,NA,NA,MGRD15,B0915
+No ano de escorregamento ou deslizamento de encosta de maior impacto para o município,NA,NA,NA,NA,NA
+NA,Edificações foram atingidas,NA,NA,MGRD161,B09161
+NA,NA,Área atingida,NA,MGRD1611,B091611
+NA,Pessoas foram desalojadas ou ficaram desabrigadas,NA,NA,MGRD162,B09162
+NA,NA,Área de desalojamento ou desabrigo,NA,MGRD1621,B091621
+NA,Ocorreram óbitos,NA,NA,MGRD163,B09163
+NA,NA,Área dos óbitos,NA,MGRD1631,B091631
+NA,Áreas do município em que ocorreram os escorregamentos ou deslizamentos de encostas,NA,NA,NA,NA
+NA,NA,De taludes e encostas sujeitas a deslizamentos,NA,MGRD1641,B091641
+NA,NA,Urbanas com processos erosivos crônicos,NA,MGRD1642,B091642
+NA,NA,Sem infraestrutura de drenagem,NA,MGRD1643,B091643
+NA,NA,Com ocupações regulares,NA,MGRD1644,B091644
+NA,NA,Com ocupações irregulares,NA,MGRD1645,B091645
+NA,NA,Sem ocupação,NA,MGRD1646,B091646
+NA,NA,Outras áreas,NA,MGRD1647,B091647
+NA,NA,Não sabe,NA,MGRD1648,B091648
+NA,Ações para evitar ou minimizar os danos causados por escorregamentos ou deslizamentos de encostas,NA,NA,NA,NA
+NA,NA,Estabilização e proteção de taludes,NA,MGRD1651,B091651
+NA,NA,Retaludamento de encostas,NA,MGRD1652,B091652
+NA,NA,Obras de contenção,NA,MGRD1653,B091653
+NA,NA,Construção de canais de macrodrenagens,NA,MGRD1654,B091654
+NA,NA,Realocação da população que vive em área de risco,NA,MGRD1655,B091655
+NA,NA,Revegetação de encostas,NA,MGRD1656,B091656
+NA,NA,Outra solução,NA,MGRD1657,B091657
+NA,NA,Nenhuma intervenção,NA,MGRD1658,B091658
+NA,NA,Não sabe,NA,MGRD1659,B091659
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+7.6 Gerenciamento de riscos,NA,NA,NA,NA,NA
+O município possui como instrumento de planejamento,NA,NA,NA,NA,NA
+NA,"Plano Diretor que contemple a prevenção de enchentes ou inundações graduais, ou enxurradas ou inundações bruscas",NA,NA,MGRD171,B09171
+NA,"Lei de Uso e Ocupação do Solo que contemple a prevenção de enchentes ou inundações graduais, ou enxurradas ou inundações bruscas",NA,NA,MGRD172,B09172
+NA,"Lei específica que contemple a prevenção de enchentes ou inundações graduais, ou enxurradas ou inundações bruscas",NA,NA,MGRD173,B09173
+NA,Plano Diretor que contemple a prevenção de escorregamentos ou deslizamentos de encostas,NA,NA,MGRD174,B09174
+NA,Lei de Uso e Ocupação do Solo que contemple a prevenção de escorregamentos ou deslizamentos de encostas,NA,NA,MGRD175,B09175
+NA,Lei específica que contemple a prevenção de escorregamentos ou deslizamentos de encostas,NA,NA,MGRD176,B09176
+NA,Plano Municipal de Redução de Riscos,NA,NA,MGRD177,B09177
+NA,Carta geotécnica de aptidão à urbanização,NA,NA,MGRD178,B09178
+NA,Nenhum dos instrumentos,NA,NA,MGRD179,B09179
+"Em relação ao gerenciamento de riscos de desastres decorrentes de enchentes ou inundações graduais, ou enxurradas ou inundações bruscas, o município possui",NA,NA,NA,NA,NA
+NA,Mapeamentos de áreas de risco de enchentes ou inundações,NA,NA,MGRD181,B09181
+NA,"Programa habitacional para realocação de população de baixa renda em área de risco (reassentamento em empreendimento de habitação de interesse social, pagamento de aluguel social ou similar, indenização de benfeitoria, compra de uma nova moradia, auxílio financeiro específico, entre outros)",NA,NA,MGRD182,B09182
+NA,Mecanismos de controle e fiscalização para evitar ocupação em áreas suscetíveis aos desastres,NA,NA,MGRD183,B09183
+NA,Plano de Contingência,NA,NA,MGRD184,B09184
+NA,Projetos de engenharia relacionados ao evento,NA,NA,MGRD185,B09185
+NA,Sistema de alerta antecipado de desastres,NA,NA,MGRD186,B09186
+NA,Cadastro de risco,NA,NA,MGRD187,B09187
+NA,Nenhum dos itens,NA,NA,MGRD188,B09188
+"Em relação ao gerenciamento de riscos de desastres decorrentes de escorregamentos ou deslizamento de encostas, o município possui",NA,NA,NA,NA,NA
+NA,Mapeamentos de áreas de risco de enchentes ou inundações,NA,NA,MGRD191,B09191
+NA,"Programa habitacional para realocação de população de baixa renda em área de risco (reassentamento em empreendimento de habitação de interesse social, pagamento de aluguel social ou similar, indenização de benfeitoria, compra de uma nova moradia, auxílio financeiro específico, entre outros)",NA,NA,MGRD192,B09192
+NA,Mecanismos de controle e fiscalização para evitar ocupação em áreas suscetíveis aos desastres,NA,NA,MGRD193,B09193
+NA,Plano de Contingência,NA,NA,MGRD194,B09194
+NA,Projetos de engenharia relacionados ao evento,NA,NA,MGRD195,B09195
+NA,Sistema de alerta antecipado de desastres,NA,NA,MGRD196,B09196
+NA,Cadastro de risco,NA,NA,MGRD197,B09197
+NA,Nenhum dos itens,NA,NA,MGRD198,B09198
+"Em relação à gestão de riscos e resposta a desastres, existe no município",NA,NA,NA,NA,NA
+NA,Unidade do Corpo de Bombeiros,NA,NA,MGRD201,B09201
+NA,Coordenação Municipal de Defesa Civil (COMDECs),NA,NA,MGRD202,B09202
+NA,Núcleo de Defesa Civil (NUDECs),NA,NA,MGRD203,B09203
+NA,Nenhuma das citadas,NA,NA,MGRD204,B09204
+NA,Não sabe,NA,NA,MGRD205,B09205
+NA,NA,NA,NA,NA,NA
+"Fonte: IBGE, Pesquisa de Informações Básicas Municipais – 2017",NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA
+8 Variáveis externas,NA,NA,NA,NA,NA
+Região,NA,NA,NA,REGIAO,NA
+Código da Unidade da Federação,NA,NA,NA,COD UF,NA
+Sigla da Unidade da Federação,NA,NA,NA,UF,NA
+Nome do município,NA,NA,NA,NOME MUNIC,NA
+População estimada de 2017*,NA,NA,NA,POP EST,NA
+Classe de tamanho da população estimada de 2017,NA,NA,NA,CLASSE POP,NA
+NA,NA,NA,NA,NA,NA
+*Estimativas da população residente nos municípios brasileiros com data de referência em 1º de julho de 2017.,NA,NA,NA,NA,NA

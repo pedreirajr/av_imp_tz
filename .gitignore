@@ -6,3 +6,6 @@
 # Segredos (token do GitHub p/ o piggyback etc.) - nunca versionar
 .Renviron
 .env
+
+# Planilhas de entrada das análises (dados não vão para o repositório)
+analises/**/*.xlsx
