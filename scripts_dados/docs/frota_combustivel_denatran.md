@@ -37,7 +37,7 @@ Esta documentação descreve o comportamento do script e os resultados da audito
 
 ```r
 install.packages(c("httr", "readxl", "dplyr", "tidyr", "stringi",
-                   "jsonlite", "arrow", "piggyback", "archive"))
+                   "jsonlite", "arrow", "geobr", "piggyback", "archive"))
 ```
 
 O pacote **`archive`** é necessário para os meses distribuídos em `.zip`/`.rar`, que são vários de 2015 e 2016. No Windows e no macOS ele instala direto do CRAN. **No Linux** ele precisa da biblioteca de sistema `libarchive`:
@@ -50,7 +50,7 @@ Sem o `archive`, o script para quando chega no primeiro `.rar`, com a mensagem `
 
 ### Token do GitHub
 
-O processo é o mesmo dos outros scripts: um Personal Access Token com escopo `repo` na variável `GITHUB_PAT`, definida no `.Renviron` da raiz do projeto. Esse arquivo está no `.gitignore`. O token só é necessário com `PUBLICAR <- TRUE`.
+O processo é o mesmo dos outros scripts: um Personal Access Token com escopo `repo` na variável `GITHUB_PAT`, definida no `.Renviron` da raiz do projeto (esse arquivo está no `.gitignore`) ou registrada com o pacote `gitcreds` (`gitcreds::gitcreds_set()`). O token só é necessário com `PUBLICAR <- TRUE`.
 
 ### Acesso à internet
 
@@ -68,7 +68,9 @@ Não é preciso conta no Google Cloud. O script faz cerca de 170 requisições: 
 | `REPO` | Repositório da release | `"pedreirajr/av_imp_tz"` |
 | `TAG` | Tag da release (precisa já existir) | `"data"` |
 | `CROSSWALK` | De-para manual de nomes da SENATRAN para código IBGE (43 entradas) | — |
-| `NAO_MUNICIPIO` | Valores de UF/município descartados | "Sem Informação", "Não Identificado", "Não se Aplica", "Sem Combustível" |
+| `NAO_MUNICIPIO` | Valores de UF/município descartados | "Sem Informação", "Não Identificado", "Não se Aplica" |
+| `FORA_DO_GEOBR` | Código aceito no painel mesmo fora do `geobr` 2022 (nome e UF vêm da API do IBGE) | `2605459` (Fernando de Noronha) |
+| `MES_DESCARTADO` | Único mês retirado do painel | dez/2021 |
 
 Para testar sem publicar, mude `PUBLICAR <- FALSE`.
 
@@ -81,12 +83,6 @@ source("scripts_dados/frota_combustivel_denatran.R", encoding = "UTF-8")
 ```
 
 Durante a execução, o script imprime o progresso de cada mês (`[i/N] AAAA-MM`). No final, mostra as categorias de combustível encontradas e o tamanho do painel.
-
-Para guardar uma cópia local, além da release:
-
-```r
-file.copy(arquivo_saida, "data/processed/frota_combustivel_mensal_municipio.parquet")
-```
 
 ---
 
@@ -109,12 +105,14 @@ As colunas de identificação seguem a mesma convenção do `frota_denatran.R` (
 
 | Coluna | Tipo | Descrição |
 |---|---|---|
-| `code_muni` | texto | Código IBGE de 7 dígitos |
-| `name_muni` | texto | Nome do município **segundo o IBGE atual** (não o nome da planilha) |
-| `abbrev_state` | texto | Sigla da UF |
+| `code_muni` | inteiro | Código IBGE de 7 dígitos |
+| `name_muni` | texto | Nome do município segundo o `geobr` 2022 (`lookup_muni`), não o nome da planilha. Exceção: Fernando de Noronha (2605459), que não está no `geobr`, tem nome e UF da API do IBGE |
+| `abbrev_state` | texto | Sigla da UF, do `geobr` 2022 (Fernando de Noronha: API do IBGE) |
 | `ano` | inteiro | Ano de referência |
 | `mes` | inteiro | Mês de referência |
-| *(uma coluna por combustível)* | numérico | Quantidade de veículos com aquele combustível |
+| *(uma coluna por combustível)* | inteiro | Quantidade de veículos com aquele combustível |
+
+O dicionário completo, com todas as categorias de combustível e a data de início de cada uma, está em [`scripts_dados/dics/frota_combustivel_denatran.md`](../dics/frota_combustivel_denatran.md).
 
 Os nomes das colunas de combustível são as categorias da SENATRAN em minúsculas, sem acento e com `_` no lugar de caracteres especiais. Por exemplo, `ALCOOL/GASOLINA` vira `alcool_gasolina` e `HIBRIDO PLUG-IN` vira `hibrido_plug_in`.
 
@@ -158,7 +156,7 @@ Estes problemas estão **nos arquivos publicados pela SENATRAN**, não na extra�
 |---|---|---|
 | **nov/2021** | Todas as quantidades vêm multiplicadas por 10: todos os valores terminam em 0, e o total nacional fica em 1,11 bilhão de veículos | Valores divididos por 10. Depois disso, o total (111.109.129) bate com a frota por tipo do mesmo mês (111.109.131) |
 | **dez/2021** | O arquivo publicado é idêntico ao de jan/2022, inclusive no total (111.677.738, igual à frota por tipo de jan/2022 e diferente da de dez/2021, que é 111.446.867) | **Mês descartado.** A série tem um buraco em dez/2021 |
-| **jan/2018** | A categoria "Sem Informação" vem rotulada como "SEM COMBUSTIVEL" | Unificada em `sem_informacao`. A série fica contínua (2,69 mi em dez/2017, 2,70 mi em jan/2018, 2,71 mi em fev/2018) |
+| **jan/2018** | A categoria "Sem Informação" vem rotulada como "SEM COMBUSTIVEL", e a UF "Sem Informação" (veículos sem município) também vem como "Sem Combustível" | A categoria é unificada em `sem_informacao`, e a UF volta a ser "Sem Informação", caindo no descarte de `NAO_MUNICIPIO`. A série fica contínua (2,69 mi em dez/2017, 2,70 mi em jan/2018, 2,71 mi em fev/2018) |
 | **ago e set/2019** | A linha de cabeçalho aparece repetida dentro da planilha | Descartada, porque não tem quantidade numérica |
 | vários anos | Acentuação quebrada (ex.: "Sem InformaÃ§Ã£o"), o que geraria colunas duplicadas | Corrigida pela função `corrige_encoding()` |
 
@@ -192,7 +190,7 @@ O casamento funciona assim:
 | Consistência de código/UF/nome | um nome e uma UF por código; prefixo do código coerente com a UF |
 | Continuidade do total nacional | cresce entre 0,1% e 0,6% ao mês, sem saltos |
 | Conferência célula a célula contra as planilhas originais (jun/2015 em `.rar`, abr/2017, nov/2021, mar/2024, set/2026) | **0 diferenças** em ~230 mil células; totais por combustível idênticos |
-| Total por município/mês × frota por tipo (`frota_mensal_municipio.parquet`) | 97,6% dos pares idênticos; só 0,06% com diferença acima de 1% |
+| Total por município/mês × frota por tipo (`frota_mensal_municipio.parquet`), 796.512 pares em 143 meses comuns (01/2014 a 01/2026, sem dez/2021) | 97,6% dos pares idênticos e 0,06% (439 pares) com diferença acima de 1%. Quase toda a diferença está em dois meses com problema nas fontes (ver [Divergências com a frota por tipo](#divergências-com-a-frota-por-tipo)): sem jan/2017 e jul/2025, 98,6% dos pares são idênticos, 99,5% diferem em até 2 veículos e só 5 pares (todos de fev/2014, até 8 veículos) passam de 1% |
 
 ---
 
@@ -219,9 +217,20 @@ A SENATRAN criou categorias novas ao longo da série (`hibrido`, `hibrido_plug_i
 
 Cerca de **2% a 3% da frota nacional** aparece na fonte com UF "Sem Informação" e é descartada, porque não é possível atribuí-la a um município. Em jun/2015 foram 2,4 milhões de veículos (2,6%), e em set/2026, 3,1 milhões (2,3%). A frota por tipo tem o mesmo comportamento, e os totais dos dois painéis batem. Mas a **soma dos municípios não é igual ao total do Brasil** publicado pela SENATRAN.
 
-### Nomes de município seguem o IBGE atual
+### Nomes de município seguem o `geobr` 2022
 
-`name_muni` vem da API do IBGE no momento da execução, então municípios renomeados aparecem com o nome atual em toda a série. Já o código (`code_muni`) é estável.
+`name_muni` e `abbrev_state` vêm do `geobr::lookup_muni(year = 2022)`, padrão do projeto, e não da planilha. Municípios renomeados aparecem com o nome do `geobr` em toda a série. A API do IBGE (nomes atuais) é usada só para casar os nomes da SENATRAN com o código, e para dar nome e UF a Fernando de Noronha, que não está no `geobr`. O código (`code_muni`) é estável.
+
+### Divergências com a frota por tipo
+
+Em dois meses, o total por município deste painel não bate com o asset da frota por tipo (`frota_mensal_municipio.parquet`, do `frota_denatran.R`). Em nenhum dos dois o problema é da extração por combustível: os valores deste painel conferem com a planilha de combustível publicada pela SENATRAN.
+
+| Mês | Frota por combustível (este painel) | Frota por tipo (asset) | O que acontece |
+|---|---:|---:|---|
+| **jan/2017** | 94.123.529 | 94.091.784 | **Erro da própria SENATRAN.** As duas planilhas publicadas para o mês (por combustível e por tipo) não somam o mesmo: a diferença de 31.745 veículos já está nos arquivos originais e se espalha por municípios de todas as UFs, poucos veículos em cada (mediana de 2). Não há como saber qual das duas está certa, então nenhum dos painéis é corrigido. |
+| **jul/2025** | 126.775.113 | 126.316.797 | **Erro no asset da frota por tipo.** Nele, jul/2025 é cópia exata de jun/2025, célula a célula. A planilha por tipo que a SENATRAN publica hoje para jul/2025 soma 126.775.108, praticamente igual a este painel, e a de jun/2025 soma 126.316.801. O erro, portanto, não está no arquivo atual da SENATRAN, e sim nos dados por tipo que a Base dos Dados entrega. É possível que a SENATRAN tenha publicado primeiro um arquivo errado e o trocado depois (o arquivo atual tem prefixo `copy_of_`), mas isso não dá para confirmar. |
+
+Há também diferenças pequenas entre ago e nov/2025, em parte porque Boa Esperança do Norte (MT) aparece neste painel a partir de jul/2025 e na frota por tipo só a partir de dez/2025.
 
 ### Municípios criados durante a série
 
@@ -273,12 +282,22 @@ O `archive` exige a biblioteca de sistema `libarchive` (`libarchive-dev`), que p
 
 Como o casamento é feito por nome, **qualquer município renomeado pelo IBGE quebra o casamento**, porque a SENATRAN costuma manter o nome antigo. Isso já aconteceu durante o desenvolvimento: o IBGE passou a chamar Governador Edison Lobão (MA) de Ribeirãozinho do Maranhão, e o município sumia da série inteira. Agora o script para com erro nesses casos. A solução é acrescentar a linha correspondente ao `CROSSWALK` e rodar de novo.
 
-### Novos erros da fonte não são detectados automaticamente
+### O que o script confere sozinho, e o que não confere
 
-As correções de nov/2021, dez/2021 e jan/2018 estão **fixas no código** e foram encontradas por conferência manual. Um erro semelhante num mês futuro (valores multiplicados, arquivo repetido, categoria renomeada) **não é detectado pelo script**. A cada nova publicação, recomenda-se repetir pelo menos estas checagens:
+As correções de nov/2021, dez/2021 e jan/2018 foram encontradas por conferência manual, mas agora o script **confere cada erro antes de corrigir**, e para com `stop()` se a fonte mudar:
+
+- **nov/2021:** só divide por 10 se todos os valores do mês terminam em 0 e o total nacional passa de 1 bilhão. Se não, a SENATRAN provavelmente corrigiu o arquivo, e o script para.
+- **dez/2021:** só descarta o mês se o arquivo for idêntico ao de jan/2022 (mesmas linhas e quantidades). Se não, para.
+- **"SEM COMBUSTIVEL":** o rótulo só é corrigido em jan/2018, tanto na categoria de combustível (vira `sem_informacao`) quanto na UF (volta a ser "Sem Informação" e é descartada). Se aparecer em qualquer outro mês, em qualquer das duas colunas, o script para e lista os meses.
+- **Dois links para o mesmo mês:** se a página anual tiver mais de um arquivo de combustível para o mesmo ano e mês (sinal de que `mes_da_url()` errou o mês de algum), o script para e lista os links, em vez de ficar com o primeiro.
+- **Cobertura de meses:** antes do tratamento, confere se chegou todo mês de jan/2014 até o último publicado (um arquivo não lido gera só um *warning* em `le_mes()`). Depois do descarte de dez/2021, confere de novo se o painel final tem exatamente os meses esperados, menos dez/2021.
+
+Também param o script: nome de município sem código IBGE, quantidade não inteira depois do tratamento e `code_muni` fora do `geobr` 2022 (salvo Fernando de Noronha).
+
+O que **continua sem checagem automática** é um erro novo, de tipo diferente, num mês futuro (por exemplo, outro mês com valores multiplicados ou um arquivo repetido que não seja o de dez/2021). A cada nova publicação, recomenda-se repetir:
 
 - o total nacional por mês deve crescer de forma suave (cerca de 0,3% ao mês);
-- o total por município/mês deve bater com a frota por tipo do `frota_denatran.R`;
+- o total por município/mês deve bater com a frota por tipo do `frota_denatran.R` (ver as exceções conhecidas em [Divergências com a frota por tipo](#divergências-com-a-frota-por-tipo));
 - nenhuma categoria nova "suspeita" deve aparecer na lista impressa ao final da execução.
 
 ---

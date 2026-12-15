@@ -347,6 +347,17 @@ if (any(sem_comb & !jan18)) {
 }
 frota_long$combustivel[which(sem_comb & jan18)] <- "sem_informacao"
 
+# No mesmo mês, a UF "Sem Informação" (veículos sem município) também veio
+# como "Sem Combustível". Volta a ser "Sem Informação" para cair no descarte
+# de NAO_MUNICIPIO; fora de jan/2018, é caso novo e o script para.
+uf_sem_comb <- normaliza(frota_long$uf) %in% "SEM COMBUSTIVEL"
+if (any(uf_sem_comb & !jan18)) {
+  stop("UF \"SEM COMBUSTIVEL\" fora de jan/2018, em: ",
+       paste(fmt_am(sort(unique(am(frota_long$ano, frota_long$mes)[uf_sem_comb & !jan18]))),
+             collapse = ", "), call. = FALSE)
+}
+frota_long$uf[which(uf_sem_comb & jan18)] <- "SEM INFORMACAO"
+
 frota_long <- frota_long |>
   mutate(
     uf_n  = normaliza(uf),
