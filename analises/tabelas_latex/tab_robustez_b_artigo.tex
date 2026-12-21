@@ -1,0 +1,27 @@
+\begin{table}
+\centering
+\caption{\label{tab:tab-robustez-ms-b}Tabela 2 (Painel B): Robustez de Desfechos, Amostra e Série Histórica (Antigo CAGED 2013–2019)}
+\centering
+\begin{tabular}[t]{lccccccc}
+\toprule
+  & (1) Fixo 2019 & (2) Log(Adm.) & (3) Log(Desl.) & (4) S/ Atípicos & (5) S/ Coorte 26 & (6) S/ Quedas & (7) Antigo 13–19\\
+\midrule
+ATT Simples & -0.157 & -0.005 & -0.008 & 0.038 & 0.016 & 0.008 & 1.733\\
+ & (0.944) & (0.018) & (0.019) & (0.639) & (0.701) & (0.694) & (1.127)\\
+ & {}[-2.008; 1.693] & {}[-0.040; 0.031] & {}[-0.046; 0.030] & {}[-1.215; 1.291] & {}[-1.357; 1.389] & {}[-1.351; 1.368] & {}[-0.476; 3.942]\\
+ATT Dinâmico (Pós) & 0.570 & -0.006 & -0.013 & 0.420 & 0.415 & 0.418 & 1.818\\
+ & (0.833) & (0.028) & (0.030) & (0.657) & (0.651) & (0.616) & (1.267)\\
+ & {}[-1.062; 2.202] & {}[-0.061; 0.048] & {}[-0.072; 0.045] & {}[-0.868; 1.707] & {}[-0.862; 1.691] & {}[-0.789; 1.626] & {}[-0.665; 4.301]\\
+\midrule
+Matching & CEM (q5) & CEM (q5) & CEM (q5) & CEM (q5) & CEM (q5) & CEM (q5) & CEM (q4)\\
+Estimador DiD & DR (3 covs) & DR (3 covs) & DR (3 covs) & DR (3 covs) & DR (3 covs) & DR (3 covs) & DR (3 covs)\\
+Grupo de controle & nevertreated & nevertreated & nevertreated & nevertreated & nevertreated & nevertreated & nevertreated\\
+p-valor Wald pré-tend. & 0.0983 & 0.2093 & 0.4110 & 0.0266 & 0.0155 & 0.0186 & 0.0000\\
+N Municípios tratados & 166 & 166 & 166 & 164 & 166 & 166 & 36\\
+N Municípios controle & 2857 & 2852 & 2850 & 2835 & 2842 & 2853 & 2211\\
+N Observações (muni×ano) & 18138 & 18108 & 18096 & 17994 & 18048 & 18114 & 15729\\
+\bottomrule
+\multicolumn{8}{l}{\rule{0pt}{1em}* p $<$ 0.1, ** p $<$ 0.05, *** p $<$ 0.01}\\
+\multicolumn{8}{l}{\rule{0pt}{1em}Colunas (1) e (4)-(7) em pontos percentuais; colunas (2)-(3) em variação logarítmica aproximada. Coluna (7): Antigo CAGED 2013-2019 (baseline 2013).}\\
+\end{tabular}
+\end{table}

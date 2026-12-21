@@ -1,0 +1,27 @@
+\begin{table}
+\centering
+\caption{\label{tab:tab-robustez-ms-a}Tabela 2 (Painel A): Robustez por Método de Matching e Grupo de Controle (taxa\_saldo, 2020–2025)}
+\centering
+\begin{tabular}[t]{lccccccc}
+\toprule
+  & (1) CEM + DR & (2) CEM (NYT) & (3) CEM Puro & (4) PSM + DR & (5) PSM (NYT) & (6) Sem Match & (7) S/ Match (NYT)\\
+\midrule
+ATT Simples & -0.007 & -0.014 & 0.182 & 0.426 & 0.212 & 0.079 & 0.069\\
+ & (0.635) & (0.629) & (0.613) & (0.763) & (0.745) & (0.633) & (0.636)\\
+ & {}[-1.251; 1.236] & {}[-1.247; 1.220] & {}[-1.019; 1.382] & {}[-1.070; 1.922] & {}[-1.249; 1.673] & {}[-1.162; 1.320] & {}[-1.177; 1.315]\\
+ATT Dinâmico (Pós) & 0.393 & 0.388 & 0.580 & 0.962 & 0.767 & 0.536 & 0.528\\
+ & (0.670) & (0.667) & (0.653) & (0.822) & (0.802) & (0.640) & (0.642)\\
+ & {}[-0.921; 1.707] & {}[-0.921; 1.696] & {}[-0.701; 1.860] & {}[-0.649; 2.573] & {}[-0.804; 2.338] & {}[-0.718; 1.790] & {}[-0.730; 1.786]\\
+\midrule
+Matching & CEM (q5) & CEM (q5) & CEM (q5) & PSM (1:1) & PSM (1:1) & Nenhum & Nenhum\\
+Estimador DiD & DR (3 covs) & DR (3 covs) & Reg. (\textasciitilde{}1) & DR (3 covs) & DR (3 covs) & DR (3 covs) & DR (3 covs)\\
+Grupo de controle & nevertreated & notyettreated & nevertreated & nevertreated & notyettreated & nevertreated & notyettreated\\
+p-valor Wald pré-tend. & 0.0196 & 0.0195 & 0.0078 & 0.0785 & 0.0837 & 0.0059 & 0.0060\\
+N Municípios tratados & 166 & 166 & 166 & 166 & 166 & 166 & 166\\
+N Municípios controle & 2857 & 2857 & 2857 & 166 & 166 & 5286 & 5286\\
+N Observações (muni×ano) & 18138 & 18138 & 18138 & 1992 & 1992 & 32712 & 32712\\
+\bottomrule
+\multicolumn{8}{l}{\rule{0pt}{1em}* p $<$ 0.1, ** p $<$ 0.05, *** p $<$ 0.01}\\
+\multicolumn{8}{l}{\rule{0pt}{1em}Desfecho: taxa líquida de movimentação do CAGED (p.p. sobre estoque CLT em t-1). Erros-padrão em parênteses (bootstrap clusterizado por município); IC 95% entre colchetes.}\\
+\end{tabular}
+\end{table}
