@@ -1,0 +1,24 @@
+\begin{table}
+\centering
+\caption{\label{tab:tab-rob-c-modelsummary}Tabela 2 (Painel C): Robustez — SCM Clássico Empilhado: K, Covariáveis, Corte Pré-RMSPE e Modalidade}
+\centering
+\begin{tabular}[t]{lccccc}
+\toprule
+  & (1) K=30 & (2) K=100 & (3) Sem Covs & (4) <= 2x RMSPE & (5) Ônibus\\
+\midrule
+ATT Médio (Pós) & 0.0773*** & 0.0554*** & 0.0595*** & 0.0330*** & 0.0693***\\
+ & (0.0170) & (0.0147) & (0.0151) & (0.0121) & (0.0161)\\
+ & {}[0.0440; 0.1105] & {}[0.0267; 0.0842] & {}[0.0300; 0.0890] & {}[0.0092; 0.0568] & {}[0.0376; 0.1009]\\
+\midrule
+Estimador & SCM Empilhado & SCM Empilhado & SCM Empilhado & SCM Empilhado & SCM Empilhado\\
+Donor pool & Top-30/unid. & Top-100/unid. & Top-50/unid. & Top-50 (corte) & Top-50/unid.\\
+Covariáveis & PIB + IFGF (2) & PIB + IFGF (2) & Nenhuma & PIB + IFGF (2) & PIB + IFGF (2)\\
+Pré-RMSPE (traj.) & 0.0146 & 0.0084 & 0.0078 & 0.0023 & 0.0113\\
+HHI médio dos pesos & 0.2520 & 0.2063 & 0.2822 & 0.2179 & 0.2359\\
+N Municípios tratados & 165 & 165 & 165 & 125 & 163\\
+N Doadores no pool & 2088 & 3374 & 2624 & 2282 & 2564\\
+\bottomrule
+\multicolumn{6}{l}{\rule{0pt}{1em}* p $<$ 0.1, ** p $<$ 0.05, *** p $<$ 0.01}\\
+\multicolumn{6}{l}{\rule{0pt}{1em}Desfecho: log(média mensal anual de famílias beneficiárias, 2013-2025). Erros-padrão Jackknife entre unidades em parênteses e IC 95\% entre colchetes.}\\
+\end{tabular}
+\end{table}

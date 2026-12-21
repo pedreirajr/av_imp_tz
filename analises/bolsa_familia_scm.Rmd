@@ -1,0 +1,509 @@
+---
+title: "Impacto da Tarifa Zero no Bolsa Família Municipal: Controle Sintético Aumentado (multisynth) e Controle Sintético Clássico Empilhado"
+output:
+  github_document:
+    toc: true
+    toc_depth: 3
+    html_preview: false
+params:
+  usar_cache: false
+  n_boot: 1000
+  n_placebos_espaco: 200
+---
+
+<!-- bolsa_familia_scm.md é gerado a partir de bolsa_familia_scm.Rmd. Edite o arquivo .Rmd. -->
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 9.2,
+  fig.height = 5.2,
+  dpi = 150
+)
+
+caminho_script <- if (file.exists("bolsa_familia_scm.R")) {
+  "bolsa_familia_scm.R"
+} else {
+  file.path("analises", "bolsa_familia_scm.R")
+}
+
+source(caminho_script, encoding = "UTF-8")
+
+fmt_num <- function(x, dig = 4) {
+  ifelse(
+    is.na(x),
+    "—",
+    formatC(x, digits = dig, format = "f", decimal.mark = ",", big.mark = ".")
+  )
+}
+
+fmt_sci <- function(x) {
+  ifelse(
+    is.na(x),
+    "—",
+    ifelse(
+      abs(x) < 1e-4 & x != 0,
+      formatC(x, digits = 2, format = "e", decimal.mark = ","),
+      fmt_num(x, 4)
+    )
+  )
+}
+
+fmt_int <- function(x) {
+  ifelse(
+    is.na(x),
+    "—",
+    formatC(as.integer(x), format = "d", big.mark = ".", decimal.mark = ",")
+  )
+}
+
+fmt_pct <- function(x_log, dig = 1) {
+  ifelse(
+    is.na(x_log),
+    "—",
+    paste0(fmt_num((exp(x_log) - 1) * 100, dig), "%")
+  )
+}
+
+fmt_ic <- function(inf, sup, dig = 4) {
+  sprintf("[%s; %s]", fmt_num(inf, dig), fmt_num(sup, dig))
+}
+
+dir_tex <- if (file.exists("bolsa_familia_scm.R")) {
+  "tabelas_latex"
+} else {
+  file.path("analises", "tabelas_latex")
+}
+dir_fig <- if (file.exists("bolsa_familia_scm.R")) {
+  file.path("bolsa_familia_scm_files", "figure-gfm")
+} else {
+  file.path("analises", "bolsa_familia_scm_files", "figure-gfm")
+}
+
+res <- rodar_analise_completa(
+  usar_cache = isTRUE(params$usar_cache),
+  n_boot = as.integer(params$n_boot),
+  n_placebos_espaco = as.integer(params$n_placebos_espaco),
+  exportar_latex = FALSE
+)
+listas_ms <- montar_listas_modelsummary(res)
+
+ms_p <- res$principal$multisynth
+scm_p <- res$principal$scm_empilhado
+r_ms <- ms_p$resumo
+r_scm <- scm_p$resumo
+r_corte <- res$robustez$corte_rmspe_scm$resumo
+r_pl_ms <- res$robustez$placebo_tempo_ms$resumo
+r_pl_scm <- res$robustez$placebo_tempo_scm$resumo
+```
+
+## 1. Objetivo, fontes oficiais e estratégia de identificação
+
+Este relatório avalia o efeito causal da adoção municipal da **Tarifa Zero** sobre o **número de famílias beneficiárias do Bolsa Família** (`2013–2025`), comparando lado a lado duas estratégias de **Controle Sintético** para adoção escalonada:
+
+1. **Estratégia principal — Controle Sintético Aumentado com Pooling Parcial (`augsynth::multisynth`, Ben-Michael, Feller & Rothstein, 2022):** estima pesos sintéticos por coorte de adoção (`time_cohort = TRUE`) com efeitos fixos (`fixedeff = TRUE`), equilibrando simultaneamente o ajuste pré-tratamento individual de cada coorte e o ajuste da média agregada em tempo de evento ($e = t - g$), incorporando as três covariáveis pré-tratamento (**PIB per capita**, **autonomia fiscal IFGF** e **investimentos IFGF**). Utiliza regularização mínima `lambda = 1e-4` para garantir convexidade estrita no solver OSQP quando $N_{\text{doadores}} \gg T_{\text{pré}}$, com inferência via *wild bootstrap* (`r fmt_int(params$n_boot)` replicações).
+2. **Estratégia comparativa — Controle Sintético Clássico Empilhado (*unit-by-unit SCM*, Abadie, Diamond & Hainmueller, 2010/2015):** ajusta um controle sintético independente no simplex ($w_{ij} \ge 0$, $\sum_j w_{ij} = 1$) via programação quadrática exata (`osqp`) para cada município tratado sobre seus `r res$mahalanobis$k_doadores` doadores mais próximos em distância de Mahalanobis, agregando o ATT médio em tempo de evento (peso igual por município tratado) com inferência por *jackknife* entre unidades e **teste placebo no espaço** (`r scm_p$placebo_espaco$n_placebos` placebos para distribuição da razão pós/pré-RMSPE).
+
+### 1.1 Fontes oficiais utilizadas (extração em `r format(res$data_extracao, "%d/%m/%Y")`)
+
+Todas as bases são lidas diretamente de suas fontes oficiais em memória/`tempdir()`, sem gravar nem versionar arquivos de dados no repositório:
+
+- **Bolsa Família (desfecho):** `bolsa_familia_mensal_municipio.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data) de `pedreirajr/av_imp_tz`). Conforme auditoria do PR #20, utiliza-se **`qtd_familias`** (NIS distintos dos titulares das famílias beneficiárias, não pessoas individuais), variável consistente com os totais do MDS em toda a série `2013–2025` (ao contrário de `valor_total`/`valor_medio`, subestimados no Auxílio Brasil entre `2021-12` e `2023-02`).
+- **Riqueza municipal:** `pib_municipal_per_capita.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data)), via `log(pib_pc)` médio pré-tratamento (e população estimada `pib * 1000 / pib_pc` para a taxa por 1.000 habitantes na robustez).
+- **Capacidade de investimento e autonomia fiscal:** `firjan_dados_longo_completo.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data)), indicadores `investimento` e `autonomia` (`tipo == "indice"`, escala `[0, 1]`).
+- **Cadastro de Tarifa Zero:** planilha pública [TZ no Brasil](https://docs.google.com/spreadsheets/d/10dHfQIlruRbNq7Ml9ENoUQmi06JOyaRN5wvz-jMrjkA/edit?gid=1819998120#gid=1819998120) (Daniel Santini, FAU-USP / Harvard Dataverse `doi:10.7910/DVN/QD2E2P`), acessada diretamente via pacote **`googlesheets4` sem necessidade de autenticação** (`googlesheets4::gs4_deauth()`), lendo as abas `vigentes` (`gid = 1819998120`) e `encerradas` (`gid = 787273366`).
+- **Referência territorial:** união de `geobr::read_municipality(2022)` e `geobr::lookup_muni(2022)` (`5.571` municípios oficiais).
+
+### 1.2 Decisões de desenho econométrico
+
+1. **Frequência anual (`2013–2025`) e escala logarítmica do desfecho:** como `Ano_inicio` na planilha *TZ no Brasil* tem granularidade anual e `2026` possui apenas 4 meses no Parquet do Bolsa Família, agrega-se o painel em frequência anual de `2013` a `2025` (exigindo 12 meses completos em todos os 13 anos). O desfecho principal é **`log(média mensal anual de qtd_familias)`**, permitindo interpretação em variação percentual aproximada ($\approx (e^{\hat{\tau}} - 1) \times 100\%$), impedindo que grandes municípios dominem o ATT agregado e cobrindo `2024–2025` sem depender da população do PIB (disponível até `2023`).
+2. **Coortes principais `2021–2025` (`8` a `12` anos pré-tratamento):** assegura janela pré-tratamento longa conforme recomendação de Abadie (2021) para evitar sobreajuste nos pesos sintéticos, mantém alinhamento direto com a amostra de tratados do estudo de CAGED (PR #26) e permite usar a média pré-pandemia **`2013–2019`** para as covariáveis em 100% da amostra. As coortes **`2017–2025`** (`>= 4` anos pré-tratamento, covariáveis em `2013–2016`) entram como checagem de robustez.
+3. **Pré-seleção do *donor pool* por distância de Mahalanobis (`K = 50`):** entre os `r fmt_int(res$mahalanobis$n_doadores_total)` municípios nunca-tratados com covariáveis completas, selecionam-se para cada tratado os `r res$mahalanobis$k_doadores` doadores mais próximos em distância de Mahalanobis nas 3 covariáveis (`log_pib_pc`, `autonomia`, `investimento`) e no nível pré-tratamento `log_fam_pre` — reduzindo o risco de viés de interpolação (Abadie, 2021). O SCM clássico empilhado utiliza os `r res$mahalanobis$k_doadores` doadores específicos de cada município; o `multisynth` utiliza a união desses doadores (`r fmt_int(res$mahalanobis$n_doadores_uniao)` municípios).
+
+---
+
+## 2. Auditoria das bases e funil da amostra
+
+Na auditoria automática das fontes:
+
+- **Planilha *TZ no Brasil*:** `r fmt_int(res$auditoria_tz$n_vigentes)` registros em `vigentes` e **`r fmt_int(res$auditoria_tz$n_encerradas)` experiências encerradas** na aba `encerradas` (sem sobreposição de códigos IBGE). O código duplicado de `Teodoro Sampaio (SP)` (`3553658` → `3554300`) foi corrigido e validado no `geobr` (`r fmt_int(res$auditoria_tz$n_codigos_corrigidos)` correção).
+- **Exclusão integral das experiências encerradas:** todos os `r nrow(res$encerradas)` municípios da aba `encerradas` foram removidos **tanto do grupo tratado quanto do *donor pool***, evitando contaminação do contrafactual sintético e violação do pressuposto de tratamento absorvente.
+- **Bolsa Família (`2013–2025`):** das `r fmt_int(res$auditoria_bf$n_linhas_brutas)` linhas brutas, foram excluídas `r fmt_int(res$auditoria_bf$n_sem_muni)` linhas sem código municipal (`code_muni = NA` em MT), `r fmt_int(res$auditoria_bf$n_fora_anos)` linhas fora da janela (`2026`, ano incompleto com 4 meses) e **`r fmt_int(res$auditoria_bf$n_retro_auxilio)` linhas retroativas** de `auxilio_brasil` com competência anterior a `2021-11`, restando zero duplicatas em `(code_muni, ano, mes)`. Exigindo painel balanceado de 12 meses/ano em todos os 13 anos (sem imputar ausência como zero), saem `r length(res$auditoria_bf$munis_incompletos)` municípios emancipados em 2013 (`1504752`, `4212650`, `4220000`, `4314548` e `5006275`), entre os quais **`Pescaria Brava (SC, 4212650)`**, da coorte `2025` — razão pela qual o painel principal retém **`r fmt_int(r_ms$n_tratados)`** dos 166 tratados de `2021–2025`.
+- **PIB per capita e IFGF Firjan (`2013–2019`):** `r fmt_int(res$auditoria_covs$n_pib_nao_pos)` observações não positivas em `pib_pc` na janela base e `r fmt_int(res$auditoria_covs$n_firjan_na)` células `NA` na Firjan foram preservadas como `NA` (nunca convertidas em zero); a média pré-tratamento `2013–2019` preserva 100% dos `r fmt_int(r_ms$n_tratados)` tratados balanceados e `r fmt_int(res$mahalanobis$n_doadores_total)` nunca-tratados.
+
+### 2.1 Funil de construção do painel principal (`2013–2025`, coortes `2021–2025`)
+
+```{r tab-funil}
+knitr::kable(
+  res$funil_principal |>
+    dplyr::mutate(
+      n_municipios = fmt_int(n_municipios),
+      n_tratados = fmt_int(n_tratados)
+    ),
+  col.names = c("Etapa de construção da amostra", "Municípios", "Tratados (2021–2025)"),
+  align = c("l", "r", "r")
+)
+```
+
+### 2.2 Distribuição das coortes tratadas (`2021–2025`)
+
+```{r tab-coortes}
+knitr::kable(
+  res$coortes_principal |>
+    dplyr::mutate(
+      anos_pre = g_trat - 2013L,
+      anos_pos = 2025L - g_trat + 1L,
+      participacao_pct = fmt_num(100 * n_municipios / sum(n_municipios), 1),
+      n_municipios = fmt_int(n_municipios)
+    ) |>
+    dplyr::select(g_trat, n_municipios, participacao_pct, anos_pre, anos_pos),
+  col.names = c("Coorte (Ano início)", "Municípios tratados", "Participação (%)", "Anos pré", "Anos pós"),
+  align = c("r", "r", "r", "r", "r")
+)
+```
+
+### 2.3 Experiências encerradas excluídas da análise (aba `encerradas`, `gid = 787273366`)
+
+```{r tab-encerradas}
+knitr::kable(
+  res$encerradas |>
+    dplyr::select(code_muni, name_muni, abbrev_state, ano_inicio, ano_fim),
+  col.names = c("Código IBGE", "Município (geobr)", "UF", "Ano início", "Ano fim"),
+  align = c("r", "l", "c", "r", "r")
+)
+```
+
+---
+
+## 3. Seleção na adoção e equilíbrio pré-tratamento
+
+Antes da ponderação sintética, há forte seleção positiva na adoção da Tarifa Zero: em comparação aos `r fmt_int(res$mahalanobis$n_doadores_total)` nunca-tratados, os `r fmt_int(r_ms$n_tratados)` municípios tratados apresentam PIB per capita substancialmente mais alto (`SMD = ` `r fmt_num(scm_p$balanco$smd_bruto[1], 3)`) e autonomia fiscal muito superior (`SMD = ` `r fmt_num(scm_p$balanco$smd_bruto[2], 3)`), com indicador de investimento ligeiramente menor (`SMD = ` `r fmt_num(scm_p$balanco$smd_bruto[3], 3)`).
+
+A pré-seleção por Mahalanobis (`K = 50`, gerando união de `r fmt_int(res$mahalanobis$n_doadores_uniao)` doadores) já reduz drasticamente o desequilíbrio, e os pesos sintéticos eliminam quase integralmente a diferença média em ambas as estratégias: no **SCM Clássico Empilhado**, todas as quatro variáveis atingem `|SMD| <= 0,014`; no **`multisynth`**, `log_pib_pc`, `autonomia` e `log_fam_pre` ficam com `|SMD| <= 0,044` e `investimento` em `|SMD| = ` `r fmt_num(abs(ms_p$balanco$smd_sintetico[3]), 3)`.
+
+### 3.1 Tabela de equilíbrio de covariáveis pré-tratamento (`2013–2019`)
+
+```{r tab-balanco}
+rotulos_cov <- c(
+  log_pib_pc = "Log(PIB per capita)",
+  autonomia = "IFGF Autonomia",
+  investimento = "IFGF Investimento",
+  log_fam_pre = "Log(Famílias PBF pré)"
+)
+
+tab_bal <- scm_p$balanco |>
+  dplyr::select(variavel, media_tratado, media_doador_bruto, smd_bruto, media_sint_scm = media_sintetico, smd_scm = smd_sintetico) |>
+  dplyr::left_join(
+    ms_p$balanco |>
+      dplyr::select(variavel, media_uniao = media_doador_uniao, smd_uniao = smd_doador_uniao, media_sint_ms = media_sintetico, smd_ms = smd_sintetico),
+    by = "variavel"
+  ) |>
+  dplyr::mutate(
+    Variavel = rotulos_cov[variavel],
+    dplyr::across(-c(variavel, Variavel), ~ fmt_num(.x, 3))
+  ) |>
+  dplyr::select(
+    Variavel,
+    media_tratado,
+    media_doador_bruto,
+    smd_bruto,
+    smd_uniao,
+    media_sint_ms,
+    smd_ms,
+    media_sint_scm,
+    smd_scm
+  )
+
+knitr::kable(
+  tab_bal,
+  col.names = c(
+    "Variável (média 2013–2019)",
+    "Tratados",
+    "Doadores brutos",
+    "SMD bruto",
+    "SMD Mahalanobis",
+    "Sint. multisynth",
+    "SMD multisynth",
+    "Sint. SCM Clássico",
+    "SMD SCM Clássico"
+  ),
+  align = c("l", rep("r", 8))
+)
+```
+
+```{r fig-balanceamento, fig.height = 4.4}
+plotar_balanceamento_covs(ms_p$balanco, scm_p$balanco)
+```
+
+---
+
+## 4. Resultados principais: `multisynth` vs. SCM Clássico Empilhado
+
+Os dois métodos apontam para um sinal médio positivo em `log(qtd_familias)` após a adoção da Tarifa Zero, porém com diferenças importantes de **ajuste pré-tratamento** e **precisão inferencial**:
+
+- **Augmented SCM (`augsynth::multisynth`, principal):** atinge ajuste pré-tratamento praticamente exato na trajetória média (`pré-RMSPE = ` `r fmt_sci(r_ms$rmspe_pre)`, `nu = ` `r fmt_num(r_ms$nu, 3)`), estimando um **ATT médio pós-tratamento de `r fmt_num(r_ms$att_medio, 4)` log-pontos (`r fmt_pct(r_ms$att_medio)`)**, com erro-padrão *wild bootstrap* de `r fmt_num(r_ms$ep, 4)` (IC 95% `r fmt_ic(r_ms$ic_inf, r_ms$ic_sup)`, `p = ` `r fmt_num(r_ms$p_valor, 3)` — **não estatisticamente significativo a 5% na média global**). No perfil dinâmico, os coeficientes crescem monotonicamente de `e = 0` (`r fmt_num(ms_p$dinamico$att[ms_p$dinamico$e == 0], 4)`, `p = ` `r fmt_num(ms_p$dinamico$p_valor[ms_p$dinamico$e == 0], 3)`) até `e = +4` (`r fmt_num(ms_p$dinamico$att[ms_p$dinamico$e == 4], 4)`, `p = ` `r fmt_num(ms_p$dinamico$p_valor[ms_p$dinamico$e == 4], 3)` — único horizonte estatisticamente significativo a 5%, porém sustentado apenas pelos `22` municípios da coorte `2021`).
+- **SCM Clássico Empilhado (`unit-by-unit` via `osqp`, amostra completa `n = 165`):** estima um **ATT médio de `r fmt_num(r_scm$att_medio, 4)` log-pontos (`r fmt_pct(r_scm$att_medio)`)**, com EP *jackknife* de `r fmt_num(r_scm$ep, 4)` (IC 95% `r fmt_ic(r_scm$ic_inf, r_scm$ic_sup)`, `p < 0,001`). Contudo, a inspeção do *event study* revela **desajuste pré-tratamento crescente antes da adoção** (`pré-RMSPE = ` `r fmt_num(r_scm$rmspe_pre, 4)`, com `e = -6` em `r fmt_num(scm_p$dinamico$att[scm_p$dinamico$e == -6], 4)` e `e = -1` em `r fmt_num(scm_p$dinamico$att[scm_p$dinamico$e == -1], 4)`, `p = ` `r fmt_num(scm_p$dinamico$p_valor[scm_p$dinamico$e == -1], 3)`).
+- **Convergência ao filtrar municípios de mau ajuste pré-tratamento:** no SCM clássico sem intercepto por unidade, uma minoria de municípios tratados altamente voláteis fica fora do casco convexo de seus `r res$mahalanobis$k_doadores` vizinhos (os três maiores `pré-RMSPE` são `r paste(sprintf("%s-%s (%s)", scm_p$diag_unidades$name_muni[order(-scm_p$diag_unidades$rmspe_pre)[1:3]], scm_p$diag_unidades$abbrev_state[order(-scm_p$diag_unidades$rmspe_pre)[1:3]], fmt_num(sort(scm_p$diag_unidades$rmspe_pre, decreasing = TRUE)[1:3], 3)), collapse = ", ")`, contra mediana de `r fmt_num(r_scm$rmspe_pre_mediana_unid, 4)`). Ao aplicar o critério padrão de Abadie et al. (`pré-RMSPE <= 2× mediana`, retendo **`r fmt_int(r_corte$n_tratados)`** municípios), o `pré-RMSPE` da trajetória média cai para `r fmt_num(r_corte$rmspe_pre, 4)` e o ATT recua para **`r fmt_num(r_corte$att_medio, 4)` (`r fmt_pct(r_corte$att_medio)`, EP `r fmt_num(r_corte$ep, 4)`)** — convergindo de forma estreita para o valor pontual do `multisynth` (`r fmt_num(r_ms$att_medio, 4)`).
+
+### 4.1 Tabela principal de resultados (`modelsummary`, PNG em estilo LaTeX `booktabs`)
+
+```{r tab-principal-modelsummary, results = "asis"}
+arq_princ <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = listas_ms$principal,
+  caminho_tex = file.path(dir_tex, "tab_principal_bolsa_familia_scm.tex"),
+  caminho_png = file.path(dir_fig, "tab_principal_bolsa_familia_scm.png"),
+  titulo = "Tabela 1: Impacto da Tarifa Zero sobre log(Famílias no Bolsa Família) (2013–2025)",
+  notas = paste(
+    "Desfecho: log(média mensal anual de famílias beneficiárias). Erros-padrão em parênteses",
+    "(Wild Bootstrap 1.000 iter. no multisynth; Jackknife entre unidades no SCM Clássico) e IC 95% entre colchetes."
+  )
+)
+cat(sprintf("\n![](%s)\n\n", gsub("\\\\", "/", arq_princ$png)))
+```
+
+*Código LaTeX (`booktabs`, `modelsummary`):* [`tabelas_latex/tab_principal_bolsa_familia_scm.tex`](tabelas_latex/tab_principal_bolsa_familia_scm.tex).
+
+### 4.2 Event Study comparativo em tempo de evento (`e = -8..+4`)
+
+```{r tab-event-study}
+tab_es <- ms_p$dinamico |>
+  dplyr::select(e, att_ms = att, ep_ms = ep, ic_inf_ms = ic_inf, ic_sup_ms = ic_sup, p_ms = p_valor) |>
+  dplyr::left_join(
+    scm_p$dinamico |>
+      dplyr::select(e, n_trat_e, att_scm = att, ep_scm = ep, ic_inf_scm = ic_inf, ic_sup_scm = ic_sup, p_scm = p_valor),
+    by = "e"
+  ) |>
+  dplyr::transmute(
+    `e (t − g)` = e,
+    `N trat.` = fmt_int(n_trat_e),
+    `ATT (multisynth)` = fmt_sci(att_ms),
+    `EP (multisynth)` = fmt_num(ep_ms, 4),
+    `IC 95% (multisynth)` = fmt_ic(ic_inf_ms, ic_sup_ms, 4),
+    `ATT (SCM Clássico)` = fmt_num(att_scm, 4),
+    `EP (SCM Clássico)` = fmt_num(ep_scm, 4),
+    `IC 95% (SCM Clássico)` = fmt_ic(ic_inf_scm, ic_sup_scm, 4)
+  )
+
+knitr::kable(tab_es, align = c("r", "r", "r", "r", "r", "r", "r", "r"))
+```
+
+```{r fig-event-study, fig.height = 5.0}
+plotar_event_study_comparativo(ms_p$dinamico, scm_p$dinamico)
+```
+
+```{r fig-trajetorias, fig.height = 4.6}
+plotar_trajetorias_tratado_sintetico(ms_p$trajetorias, scm_p$dinamico)
+```
+
+### 4.3 Heterogeneidade por coorte de adoção (`2021–2025`)
+
+```{r tab-coortes-att}
+tab_c <- ms_p$coortes |>
+  dplyr::select(coorte, att_ms = att, ep_ms = ep, p_ms = p_valor) |>
+  dplyr::left_join(
+    scm_p$coortes |>
+      dplyr::select(coorte, n_tratados, att_scm = att, ep_scm = ep, p_scm = p_valor, rmspe_pre_mediana, razao_rmspe_mediana),
+    by = "coorte"
+  ) |>
+  dplyr::transmute(
+    Coorte = coorte,
+    `N trat.` = fmt_int(n_tratados),
+    `ATT multisynth` = fmt_num(att_ms, 4),
+    `EP multisynth` = fmt_num(ep_ms, 4),
+    `p (multisynth)` = fmt_num(p_ms, 3),
+    `ATT SCM Clássico` = fmt_num(att_scm, 4),
+    `EP SCM Clássico` = fmt_num(ep_scm, 4),
+    `Pré-RMSPE med.` = fmt_num(rmspe_pre_mediana, 4),
+    `Razão Pós/Pré` = fmt_num(razao_rmspe_mediana, 2)
+  )
+
+knitr::kable(tab_c, align = rep("r", 9))
+```
+
+### 4.4 Municípios com maior erro pré-tratamento no SCM Clássico (top 10)
+
+```{r tab-top-rmspe}
+knitr::kable(
+  scm_p$diag_unidades |>
+    dplyr::arrange(dplyr::desc(rmspe_pre)) |>
+    dplyr::slice_head(n = 10L) |>
+    dplyr::transmute(
+      `Código IBGE` = code_muni,
+      Município = name_muni,
+      UF = abbrev_state,
+      Coorte = g_trat,
+      `Pré-RMSPE` = fmt_num(rmspe_pre, 4),
+      `Pós-RMSPE` = fmt_num(rmspe_pos, 4),
+      `Razão` = fmt_num(razao_rmspe, 2),
+      `ATT unidade` = fmt_num(att_unidade, 4),
+      `Doad. ativos` = fmt_int(n_doadores_ativos)
+    ),
+  align = c("r", "l", "c", "r", "r", "r", "r", "r", "r")
+)
+```
+
+### 4.5 Gráficos individuais de todos os municípios tratados (Observado vs. Controle Sintético)
+
+Os gráficos individuais no padrão clássico de Controle Sintético (linha contínua preta = município observado; linha tracejada preta = controle sintético; linha vertical tracejada cinza = ano de início da Tarifa Zero; eixo vertical em média mensal anual de famílias beneficiárias) estão exibidos abaixo para **todos os `r fmt_int(nrow(scm_p$diag_unidades))` municípios tratados do painel principal (`2021–2025`)** e, em seguida, para **todos os `r fmt_int(sum(res$robustez$coortes_1725_scm$diag_unidades$g_trat %in% 2017:2020))` municípios adicionais das coortes `2017–2020`** (da estimação de robustez `2017–2025`), totalizando **`r fmt_int(nrow(scm_p$diag_unidades) + sum(res$robustez$coortes_1725_scm$diag_unidades$g_trat %in% 2017:2020))` gráficos individuais** salvos em `bolsa_familia_scm_files/figure-gfm/cidades/`. *(Ficam fora apenas as 11 experiências encerradas, os municípios sem janela pré/pós no PBF — adoção `<= 2013`, `2014–2016` com 1–3 anos pré e `2026` — e Pescaria Brava-SC por incompletude em 2013.)*
+
+```{r gerar-graficos-cidades, include = FALSE}
+dir_cidades <- file.path(dir_fig, "cidades")
+prefixo_cidades <- file.path("bolsa_familia_scm_files", "figure-gfm", "cidades")
+catalogo_princ <- exportar_graficos_cidades_scm(
+  scm_obj = scm_p,
+  dir_saida = dir_cidades,
+  prefixo_rel = prefixo_cidades,
+  escala = "familias"
+)
+
+# Gera tambem os graficos individuais das coortes 2017-2020 (da robustez 2017-2025)
+scm_1720 <- list(
+  diag_unidades = res$robustez$coortes_1725_scm$diag_unidades |>
+    dplyr::filter(g_trat %in% 2017:2020),
+  gaps = res$robustez$coortes_1725_scm$gaps |>
+    dplyr::filter(g_trat %in% 2017:2020)
+)
+catalogo_1720 <- exportar_graficos_cidades_scm(
+  scm_obj = scm_1720,
+  dir_saida = dir_cidades,
+  prefixo_rel = prefixo_cidades,
+  escala = "familias"
+)
+```
+
+```{r catalogo-todas-cidades, results = "asis"}
+imprimir_coortes <- function(cat_df, sufixo_titulo = "") {
+  for (g in sort(unique(cat_df$g_trat))) {
+    sub_g <- cat_df[cat_df$g_trat == g, , drop = FALSE]
+    cat(sprintf("\n#### Coorte %d — %d municípios%s\n\n", g, nrow(sub_g), sufixo_titulo))
+    for (i in seq_len(nrow(sub_g))) {
+      r_i <- sub_g[i, ]
+      cat(sprintf(
+        "**%s (%s)** — IBGE `%d` | Coorte %d | Pré-RMSPE: `%s` | ATT (log): `%s`\n\n![](%s)\n\n",
+        r_i$name_muni,
+        r_i$abbrev_state,
+        r_i$code_muni,
+        r_i$g_trat,
+        fmt_num(r_i$rmspe_pre, 4),
+        fmt_num(r_i$att_unidade, 4),
+        r_i$arquivo_rel
+      ))
+    }
+  }
+}
+
+imprimir_coortes(catalogo_princ, " (painel principal)")
+imprimir_coortes(catalogo_1720, " (robustez 2017–2025)")
+```
+
+---
+
+## 5. Validação causal: Placebo no tempo e Placebo no espaço
+
+1. **Placebo no tempo (`-3 anos`, pré-período `2013–2020`, `r fmt_int(r_pl_ms$n_tratados)` municípios reais das coortes `2021–2023` atribuídos a datas fictícias `2018–2020`, excluindo integralmente tratados reais `<= 2020` e encerradas):** ambos os métodos produzem **efeito estatisticamente indistinguível de zero** — **`r fmt_num(r_pl_ms$att_medio, 4)`** (`EP = ` `r fmt_num(r_pl_ms$ep, 4)`, `p = ` `r fmt_num(r_pl_ms$p_valor, 3)`) no `multisynth` e **`r fmt_num(r_pl_scm$att_medio, 4)`** (`EP = ` `r fmt_num(r_pl_scm$ep, 4)`, `p = ` `r fmt_num(r_pl_scm$p_valor, 3)`) no SCM clássico empilhado.
+2. **Placebo no espaço (`r scm_p$placebo_espaco$n_placebos` municípios nunca-tratados sob o mesmo algoritmo SCM clássico e mesma distribuição de coortes):** a **mediana da razão pós/pré-RMSPE** dos municípios tratados (`r fmt_num(r_scm$razao_rmspe_mediana, 3)`) **não supera** a mediana dos placebos (`r fmt_num(stats::median(scm_p$placebo_espaco$unidades$razao_rmspe, na.rm = TRUE), 3)`, **`p = ` `r fmt_num(r_scm$p_placebo_rmspe, 3)`**). Embora a permutação da média direcional do ATT apresente `p = ` `r fmt_num(r_scm$p_placebo_att, 4)` (refletindo assimetria positiva nos gaps tratados frente à distribuição centrada em zero dos placebos), a ausência de deslocamento na razão pós/pré-RMSPE indica que a dispersão pós-tratamento em nível municipal individual foi elevada em todo o país após `2021`, recomendando prudência quanto à magnitude causal.
+
+```{r fig-placebos, fig.height = 4.6}
+plotar_placebos(
+  res$robustez$placebo_tempo_ms$dinamico,
+  res$robustez$placebo_tempo_scm$dinamico,
+  scm_p$diag_unidades,
+  scm_p$placebo_espaco
+)
+```
+
+---
+
+## 6. Bateria completa de robustez
+
+As tabelas abaixo consolidam todas as especificações alternativas estimadas:
+
+- **Robustez A:** placebo no tempo (`-3 anos`), ampliação para coortes **`2017–2025`** (`r fmt_int(res$robustez$coortes_1725_ms$resumo$n_tratados)` tratados, covariáveis `2013–2016`), desfecho de dezembro (`log(qtd_familias)` em dezembro) e taxa por 1.000 habitantes (normalizada pela população média `2013–2019` derivada do PIB).
+- **Robustez B:** sensibilidade do tamanho do *donor pool* Mahalanobis (`K = 30` e `K = 100`), estimação sem covariáveis auxiliares, variação extrema do parâmetro de *pooling* do `multisynth` (`nu = 0` sem *pooling* e `nu = 1` *pooling* total), corte de ajuste pré-tratamento (`pré-RMSPE <= 2× mediana`) e restrição à modalidade `Ônibus` urbano (`r fmt_int(res$robustez$onibus_ms$resumo$n_tratados)` tratados).
+
+Em todas as especificações em escala logarítmica sobre os dados reais (exceto o placebo no tempo, que é nulo), o `multisynth` permanece estável entre **`r fmt_num(min(res$tabelas$resumo_geral$att_medio[res$tabelas$resumo_geral$metodo == "multisynth" & res$tabelas$resumo_geral$desfecho != "taxa_familias_mil_hab" & !grepl("Placebo", res$tabelas$resumo_geral$especificacao)]), 4)`** e **`r fmt_num(max(res$tabelas$resumo_geral$att_medio[res$tabelas$resumo_geral$metodo == "multisynth" & res$tabelas$resumo_geral$desfecho != "taxa_familias_mil_hab" & !grepl("Placebo", res$tabelas$resumo_geral$especificacao)]), 4)` log-pontos** (sempre com `pré-RMSPE ~ 10^-11`), e a taxa por 1.000 habitantes mantém a mesma direção (`r fmt_num(res$robustez$taxa_ms$resumo$att_medio, 2)` famílias/1.000 hab., `p = ` `r fmt_num(res$robustez$taxa_ms$resumo$p_valor, 3)`).
+
+### 6.1 Robustez A — Placebo no tempo, coortes `2017–2025` e desfechos alternativos (`modelsummary`, PNG)
+
+```{r tab-rob-a-modelsummary, results = "asis"}
+arq_rob_a <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = listas_ms$robustez_a,
+  caminho_tex = file.path(dir_tex, "tab_robustez_a_bolsa_familia_scm.tex"),
+  caminho_png = file.path(dir_fig, "tab_robustez_a_bolsa_familia_scm.png"),
+  titulo = "Tabela 2 (Painel A): Robustez — Placebo no Tempo, Coortes 2017–2025 e Desfechos Alternativos",
+  notas = paste(
+    "Colunas (1)-(6) em log(famílias); colunas (7)-(8) em famílias por 1.000 habitantes (pop. média 2013-2019).",
+    "Erros-padrão em parênteses e IC 95% entre colchetes."
+  )
+)
+cat(sprintf("\n![](%s)\n\n", gsub("\\\\", "/", arq_rob_a$png)))
+```
+
+*Código LaTeX (`booktabs`, `modelsummary`):* [`tabelas_latex/tab_robustez_a_bolsa_familia_scm.tex`](tabelas_latex/tab_robustez_a_bolsa_familia_scm.tex).
+
+### 6.2 Robustez B — Augmented SCM (`multisynth`): `K`, covariáveis, `nu` e modalidade (`modelsummary`, PNG)
+
+```{r tab-rob-b-modelsummary, results = "asis"}
+arq_rob_b <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = listas_ms$robustez_b,
+  caminho_tex = file.path(dir_tex, "tab_robustez_b_bolsa_familia_scm.tex"),
+  caminho_png = file.path(dir_fig, "tab_robustez_b_bolsa_familia_scm.png"),
+  titulo = "Tabela 2 (Painel B): Robustez — Augmented SCM (multisynth): K, Covariáveis, Pooling (nu) e Modalidade",
+  notas = paste(
+    "Desfecho: log(média mensal anual de famílias beneficiárias, 2013-2025).",
+    "Erros-padrão Wild Bootstrap (1.000 iter.) em parênteses e IC 95% entre colchetes."
+  )
+)
+cat(sprintf("\n![](%s)\n\n", gsub("\\\\", "/", arq_rob_b$png)))
+```
+
+*Código LaTeX (`booktabs`, `modelsummary`):* [`tabelas_latex/tab_robustez_b_bolsa_familia_scm.tex`](tabelas_latex/tab_robustez_b_bolsa_familia_scm.tex).
+
+### 6.3 Robustez C — SCM Clássico Empilhado: `K`, covariáveis, corte pré-RMSPE e modalidade (`modelsummary`, PNG)
+
+```{r tab-rob-c-modelsummary, results = "asis"}
+arq_rob_c <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = listas_ms$robustez_c,
+  caminho_tex = file.path(dir_tex, "tab_robustez_c_bolsa_familia_scm.tex"),
+  caminho_png = file.path(dir_fig, "tab_robustez_c_bolsa_familia_scm.png"),
+  titulo = "Tabela 2 (Painel C): Robustez — SCM Clássico Empilhado: K, Covariáveis, Corte Pré-RMSPE e Modalidade",
+  notas = paste(
+    "Desfecho: log(média mensal anual de famílias beneficiárias, 2013-2025).",
+    "Erros-padrão Jackknife entre unidades em parênteses e IC 95% entre colchetes."
+  )
+)
+cat(sprintf("\n![](%s)\n\n", gsub("\\\\", "/", arq_rob_c$png)))
+```
+
+*Código LaTeX (`booktabs`, `modelsummary`):* [`tabelas_latex/tab_robustez_c_bolsa_familia_scm.tex`](tabelas_latex/tab_robustez_c_bolsa_familia_scm.tex).
+
+---
+
+## 7. Síntese, limitações e distinção entre fatos verificados e hipóteses
+
+### Fatos verificados nos dados
+1. **Ausência de evidência robusta de redução no Bolsa Família:** em nenhuma das `r fmt_int(nrow(res$tabelas$resumo_geral))` especificações estimadas (principais ou de robustez) observa-se efeito negativo estatisticamente significativo da Tarifa Zero sobre o número de famílias beneficiárias do Bolsa Família.
+2. **Sinal pontual moderadamente positivo, mas estatisticamente impreciso no estimador principal:** o `multisynth` estima **`r fmt_num(r_ms$att_medio, 4)` log-pontos (`r fmt_pct(r_ms$att_medio)`, IC 95% `r fmt_ic(r_ms$ic_inf, r_ms$ic_sup)`, `p = ` `r fmt_num(r_ms$p_valor, 3)`)**, estável entre `K = 30/50/100`, `2017–2025`, dezembro, modalidade ônibus e valores extremos de `nu`. O único horizonte individualmente significativo a 5% no `multisynth` é `e = +4` (`r fmt_num(ms_p$dinamico$att[ms_p$dinamico$e == 4], 4)`, `p = ` `r fmt_num(ms_p$dinamico$p_valor[ms_p$dinamico$e == 4], 3)`), composto apenas pelos `r fmt_int(res$coortes_principal$n_municipios[res$coortes_principal$g_trat == 2021L])` municípios da coorte `2021`.
+3. **Sensibilidade do SCM clássico sem intercepto a municípios fora do casco convexo:** o ATT de `r fmt_num(r_scm$att_medio, 4)` (`p < 0,001`) na amostra bruta do SCM empilhado vem acompanhado de pré-tendência positiva em `e = -1` (`r fmt_num(scm_p$dinamico$att[scm_p$dinamico$e == -1], 4)`, `p = ` `r fmt_num(scm_p$dinamico$p_valor[scm_p$dinamico$e == -1], 3)`) e concentra-se em municípios de alto `pré-RMSPE`. Ao restringir aos `r fmt_int(r_corte$n_tratados)` municípios com bom ajuste pré-tratamento (`pré-RMSPE <= 2× mediana`), a estimativa cai para **`r fmt_num(r_corte$att_medio, 4)` (`r fmt_pct(r_corte$att_medio)`)**, alinhando-se ao `multisynth`. Além disso, a mediana da razão pós/pré-RMSPE dos tratados (`r fmt_num(r_scm$razao_rmspe_mediana, 3)`) não excede a dos placebos no espaço (`r fmt_num(stats::median(scm_p$placebo_espaco$unidades$razao_rmspe, na.rm = TRUE), 3)`, `p = ` `r fmt_num(r_scm$p_placebo_rmspe, 3)`).
+4. **Placebo no tempo nulo:** antecipando em 3 anos o tratamento das coortes `2021–2023` no pré-período `2013–2020`, ambos os estimadores retornam efeito próximo de zero (`r fmt_num(r_pl_ms$att_medio, 4)`, `p = ` `r fmt_num(r_pl_ms$p_valor, 3)` no `multisynth`; `r fmt_num(r_pl_scm$att_medio, 4)`, `p = ` `r fmt_num(r_pl_scm$p_valor, 3)` no SCM clássico).
+
+### Hipóteses interpretativas (não testáveis diretamente nesta base)
+- **Acesso administrativo / atualização cadastral:** caso o pequeno diferencial positivo (`+3% a +4%`) represente efeito real, uma hipótese é que a gratuidade no transporte facilite o deslocamento de famílias vulneráveis a postos do CRAS/CadÚnico, reduzindo bloqueios por desatualização cadastral e ampliando a taxa de cobertura efetiva.
+- **Migração intrarregional ou dinâmica demográfica diferenciada:** municípios que adotam Tarifa Zero possuem maior riqueza (`PIB per capita`) e autonomia fiscal; parte do crescimento relativo das famílias beneficiárias nas coortes `2021–2023` pode refletir crescimento populacional mais acelerado (não capturado integralmente nas covariáveis `2013–2019`) ou interação diferenciada com a grande expansão nacional do Auxílio Brasil / Novo Bolsa Família em `2022–2023`.
+
+### Limitações metodológicas e artefatos produzidos
+- **Granularidade anual de `Ano_inicio`:** como a planilha *TZ no Brasil* registra apenas o ano de início, o período `e = 0` mistura meses pré e pós-implementação dentro do ano de adoção (atenuando o efeito contemporâneo em `e = 0`).
+- **Expansão nacional de cobertura (`2022–2023`):** o salto nacional de ~14 milhões para ~21 milhões de famílias no Auxílio Brasil / Novo Bolsa Família eleva a variância pós-tratamento de todos os municípios (explicando razões pós/pré-RMSPE elevadas tanto em tratados quanto em placebos).
+- **Tabelas `modelsummary` (PNG embutidos acima + LaTeX `booktabs` para artigo):**
+  - [`tabelas_latex/tab_principal_bolsa_familia_scm.tex`](tabelas_latex/tab_principal_bolsa_familia_scm.tex)
+  - [`tabelas_latex/tab_robustez_a_bolsa_familia_scm.tex`](tabelas_latex/tab_robustez_a_bolsa_familia_scm.tex)
+  - [`tabelas_latex/tab_robustez_b_bolsa_familia_scm.tex`](tabelas_latex/tab_robustez_b_bolsa_familia_scm.tex)
+  - [`tabelas_latex/tab_robustez_c_bolsa_familia_scm.tex`](tabelas_latex/tab_robustez_c_bolsa_familia_scm.tex)
+- **Reprodutibilidade:** o relatório completo pode ser regenerado a partir da raiz do repositório com:
+  ```bash
+  Rscript analises/tests/test_bolsa_familia_scm.R
+  Rscript analises/bolsa_familia_scm.R
+  Rscript -e "rmarkdown::render('analises/bolsa_familia_scm.Rmd', output_format = 'github_document')"
+  ```
