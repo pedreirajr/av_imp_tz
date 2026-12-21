@@ -1,0 +1,526 @@
+---
+title: "Impacto da Tarifa Zero na Movimentação Formal do CAGED: Controle Sintético Aumentado (multisynth) e Controle Sintético Clássico Empilhado"
+output:
+  github_document:
+    toc: true
+    toc_depth: 3
+    html_preview: false
+params:
+  usar_cache: false
+  n_boot: 1000
+  n_placebos_espaco: 200
+---
+
+<!-- caged_scm.md é gerado a partir de caged_scm.Rmd. Edite o arquivo .Rmd. -->
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 9.2,
+  fig.height = 5.2,
+  dpi = 150
+)
+
+caminho_script <- if (file.exists("caged_scm.R")) {
+  "caged_scm.R"
+} else {
+  file.path("analises", "caged_scm.R")
+}
+
+source(caminho_script, encoding = "UTF-8")
+
+fmt_num <- function(x, dig = 3) {
+  ifelse(
+    is.na(x),
+    "—",
+    formatC(x, digits = dig, format = "f", decimal.mark = ",", big.mark = ".")
+  )
+}
+
+fmt_sci <- function(x, dig = 3) {
+  ifelse(
+    is.na(x),
+    "—",
+    ifelse(
+      (abs(x) < 1e-3 & x != 0) | abs(x) >= 1e4,
+      formatC(x, digits = 2, format = "e", decimal.mark = ","),
+      fmt_num(x, dig)
+    )
+  )
+}
+
+fmt_int <- function(x) {
+  ifelse(
+    is.na(x),
+    "—",
+    formatC(as.integer(x), format = "d", big.mark = ".", decimal.mark = ",")
+  )
+}
+
+fmt_ic <- function(inf, sup, dig = 3) {
+  sprintf("[%s; %s]", fmt_num(inf, dig), fmt_num(sup, dig))
+}
+
+dir_tex <- if (file.exists("caged_scm.R")) {
+  "tabelas_latex"
+} else {
+  file.path("analises", "tabelas_latex")
+}
+dir_fig <- if (file.exists("caged_scm.R")) {
+  file.path("caged_scm_files", "figure-gfm")
+} else {
+  file.path("analises", "caged_scm_files", "figure-gfm")
+}
+
+res <- rodar_analise_completa(
+  usar_cache = isTRUE(params$usar_cache),
+  n_boot = as.integer(params$n_boot),
+  n_placebos_espaco = as.integer(params$n_placebos_espaco),
+  exportar_latex = FALSE
+)
+listas_ms <- montar_listas_modelsummary(res)
+
+ms_p <- res$principal$multisynth
+scm_p <- res$principal$scm_empilhado
+adm_ms <- res$principal$admissoes_ms
+adm_scm <- res$principal$admissoes_scm
+desl_ms <- res$principal$desligamentos_ms
+desl_scm <- res$principal$desligamentos_scm
+
+r_ms <- ms_p$resumo
+r_scm <- scm_p$resumo
+r_corte <- res$robustez$corte_rmspe_scm$resumo
+r_pl_ms <- res$robustez$placebo_tempo_ms$resumo
+r_pl_scm <- res$robustez$placebo_tempo_scm$resumo
+r_2225_ms <- res$robustez$coortes_2225_ms$resumo
+r_2225_scm <- res$robustez$coortes_2225_scm$resumo
+r_ant_ms <- res$robustez$antigo_1519_ms$resumo
+r_ant_scm <- res$robustez$antigo_1519_scm$resumo
+```
+
+## 1. Objetivo, fontes oficiais e estratégia de identificação
+
+Este relatório avalia o efeito causal da adoção municipal da **Tarifa Zero universal** sobre a **movimentação anual de empregos formais do CAGED**, aplicando duas estratégias complementares de **Controle Sintético** em adoção escalonada:
+
+1. **Estratégia principal — Controle Sintético Aumentado com Pooling Parcial (`augsynth::multisynth`, Ben-Michael, Feller & Rothstein, 2022):** estima pesos sintéticos por coorte de adoção (`time_cohort = TRUE`), equilibrando simultaneamente o ajuste pré-tratamento de cada coorte e o ajuste da média agregada em tempo de evento ($e = t - g$), incorporando as três covariáveis pré-tratamento (**PIB per capita**, **autonomia fiscal IFGF** e **investimentos IFGF**). Utiliza regularização mínima `lambda = 1e-4` para garantir convexidade estrita no solver OSQP quando $N_{\text{doadores}} \gg T_{\text{pré}}$, com inferência via *wild bootstrap* (`r fmt_int(params$n_boot)` replicações).
+2. **Estratégia comparativa — Controle Sintético Clássico Empilhado (*unit-by-unit SCM*, Abadie, Diamond & Hainmueller, 2010/2015):** ajusta um controle sintético independente no simplex ($w_{ij} \ge 0$, $\sum_j w_{ij} = 1$) via programação quadrática exata (`osqp`) para cada município tratado sobre seus `r res$mahalanobis$k_doadores` doadores mais próximos em distância de Mahalanobis, agregando o ATT médio em tempo de evento (peso igual por município tratado) com inferência por *jackknife* entre unidades e **teste placebo no espaço** (`r scm_p$placebo_espaco$n_placebos` placebos para distribuição da razão pós/pré-RMSPE e do pós-RMSPE).
+
+### 1.1 Fontes oficiais utilizadas (extração em `r format(res$data_extracao, "%d/%m/%Y")`)
+
+Todas as bases são lidas diretamente de suas fontes oficiais em memória/`tempdir()`, sem gravar nem versionar arquivos de dados no repositório:
+
+- **Movimentação formal (desfecho):** `caged_movimentacoes_mensais.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data) de `pedreirajr/av_imp_tz`).
+- **Denominador de estoque celetista:** `rais_estoque_anual_municipio.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data)), utilizando `vinculos_ativos_clt` defasado em um ano (`t - 1`) para alinhar escopo ao CAGED e mitigar omissões de servidores estatutários municipais.
+- **Riqueza municipal:** `pib_municipal_per_capita.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data)), via `log(pib_pc)` médio pré-tratamento (`2017–2019` no painel principal; `2013–2014` no Antigo CAGED).
+- **Capacidade de investimento e autonomia fiscal:** `firjan_dados_longo_completo.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data)), indicadores `investimento` e `autonomia` (`tipo == "indice"`, escala `[0, 1]`).
+- **Cadastro de Tarifa Zero:** planilha pública [TZ no Brasil](https://docs.google.com/spreadsheets/d/10dHfQIlruRbNq7Ml9ENoUQmi06JOyaRN5wvz-jMrjkA/edit?gid=1819998120#gid=1819998120) (Daniel Santini, FAU-USP / Harvard Dataverse `doi:10.7910/DVN/QD2E2P`), acessada diretamente via pacote **`googlesheets4` sem autenticação** (`googlesheets4::gs4_deauth()`), lendo as abas `vigentes` (`gid = 1819998120`) e `encerradas` (`gid = 787273366`).
+- **Referência territorial:** união de `geobr::read_municipality(2022)` e `geobr::lookup_muni(2022)` (`5.571` municípios oficiais, incluindo Fernando de Noronha `2605459` e Boa Esperança do Norte `5101837`).
+
+### 1.2 Decisões de desenho econométrico
+
+1. **Respeito à quebra metodológica do CAGED em 2020:** o Antigo CAGED (`2010–2019`) e o Novo CAGED (`2020–2025`) não são comparáveis em nível e nunca são emendados; além disso, `2026` sai por conter apenas 7 meses. O painel principal cobre o **Novo CAGED anual `2020–2025`** com **todas as coortes `2021–2025` (`r fmt_int(r_ms$n_tratados)` tratados)**. Como a coorte `2021` (`r fmt_int(res$coortes_principal$n_municipios[res$coortes_principal$g_trat == 2021L])` municípios) dispõe de apenas `1` ano pré-tratamento (`2020`), o `multisynth` principal utiliza `fixedeff = FALSE` (já que `fixedeff = TRUE` exige $T_{\text{pré}} \ge 2$). Para contrastar diretamente o aviso do pacote sobre conservadorismo do *wild bootstrap* sem efeito fixo, a bateria de robustez inclui as **coortes `2022–2025` (`r fmt_int(r_2225_ms$n_tratados)` tratados, $T_{\text{pré}} \in [2, 5]$, `fixedeff = TRUE`)** e o painel histórico separado do **Antigo CAGED `2013–2019` (`r fmt_int(r_ant_ms$n_tratados)` tratados em `2015–2019`, $T_{\text{pré}} \in [2, 6]$, `fixedeff = TRUE`)**.
+2. **Desfecho principal padronizado (`taxa_saldo`) e decomposição de fluxos:** o desfecho principal é a **taxa líquida anual de movimentação formal**:
+   $$\text{taxa\_saldo}_{i,t} = \frac{\text{saldo}_{i,t}}{\text{vinculos\_ativos\_clt}_{i,t-1}} \times 100$$
+   em pontos percentuais (p.p.), acompanhada da decomposição em **`taxa_admissoes`** e **`taxa_desligamentos`**, e de checagens com denominador CLT estritamente pré-tratamento (`taxa_saldo_fixo`, estoque `2019`) e em escala logarítmica (`log(admissoes)`, `log(desligamentos)`).
+3. **Pré-seleção do *donor pool* por distância de Mahalanobis (`K = 50`) e isolamento de controles:** entre os `r fmt_int(res$mahalanobis$n_doadores_total)` municípios nunca-tratados com painel e covariáveis completos (excluindo as `r nrow(res$encerradas)` encerradas, os já-tratados `<= 2020` e a coorte pós-janela `2026`), selecionam-se para cada tratado os `r res$mahalanobis$k_doadores` doadores mais próximos em distância de Mahalanobis sobre estritamente as 4 variáveis do guia: **`log_pib_pc`**, **`autonomia`**, **`investimento`** (média pré-pandemia `2017–2019`) e **`taxa_saldo_pre`** (nível comum em `2020`). O SCM clássico utiliza os `r res$mahalanobis$k_doadores` doadores individuais de cada tratado; o `multisynth` utiliza a união desses doadores (`r fmt_int(res$mahalanobis$n_doadores_uniao)` municípios).
+
+---
+
+## 2. Auditoria das bases e funil da amostra
+
+Na auditoria automática das fontes oficiais:
+
+- **Planilha *TZ no Brasil*:** `r fmt_int(res$auditoria_tz$n_vigentes)` registros em `vigentes` e **`r fmt_int(res$auditoria_tz$n_encerradas)` experiências encerradas** na aba `encerradas` (sem sobreposição de códigos IBGE). O código duplicado de `Teodoro Sampaio (SP)` (`3553658` → `3554300`) foi corrigido e validado no `geobr` (`r fmt_int(res$auditoria_tz$n_codigos_corrigidos)` correção).
+- **Exclusão integral das experiências encerradas e isolamento do *donor pool*:** todos os `r nrow(res$encerradas)` municípios da aba `encerradas` foram removidos tanto dos tratados quanto do *donor pool*, assim como os **`r fmt_int(res$excluidos_principal$n_municipios[res$excluidos_principal$status_amostra == "tratado_anterior"])` já-tratados até `2020`** e os **`r fmt_int(res$excluidos_principal$n_municipios[res$excluidos_principal$status_amostra == "tratado_posterior"])` municípios da coorte `2026`** (tratamento posterior à janela).
+- **CAGED (`2020–2025`) e RAIS CLT (`2019–2024`):** das `r fmt_int(res$auditoria_caged$n_linhas_brutas)` linhas brutas do CAGED, `r fmt_int(res$auditoria_caged$n_sem_muni)` não possuem `code_muni` (UF não identificada ou município ignorado) e `r fmt_int(res$auditoria_caged$n_fora_anos)` ficam fora da janela `2020–2025` (Antigo CAGED e 7 meses parciais de `2026`). Seguindo `scripts_dados/mercado_trabalho.R`, dentro das 72 competências mensais integralmente cobertas em `2020–2025`, a ausência de linha mensal municipal indica mês sem movimentação registrada (preservando os `r fmt_int(res$auditoria_caged$n_trat_menos_12m)` municípios tratados muito pequenos que tiveram meses sem movimento e mantendo `r fmt_int(r_ms$n_tratados)`/`r fmt_int(res$funil_principal$n_tratados[1])` tratados). Na RAIS CLT (`2019–2024`), o critério de queda transitória (queda > 50% com retorno >= 75% no ano seguinte, base >= 100 vínculos) identificou **`r nrow(res$quedas_rais$episodios)` episódios em `r length(res$quedas_rais$municipios_afetados)` municípios** (`r fmt_int(sum(res$quedas_rais$municipios_afetados %in% scm_p$diag_unidades$code_muni))` entre os `r fmt_int(r_ms$n_tratados)` tratados), cuja exclusão é testada na bateria de robustez.
+- **PIB per capita e IFGF Firjan (`2017–2019`):** `r fmt_int(res$auditoria_covs$n_pib_nao_pos)` observações não positivas em `pib_pc` e `r fmt_int(res$auditoria_covs$n_firjan_na)` células `NA` na Firjan foram preservadas como `NA` (nunca preenchidas com zero).
+
+### 2.1 Funil de construção do painel principal (`2020–2025`, coortes `2021–2025`)
+
+```{r tab-funil}
+knitr::kable(
+  res$funil_principal |>
+    dplyr::mutate(
+      n_municipios = fmt_int(n_municipios),
+      n_tratados = fmt_int(n_tratados)
+    ),
+  col.names = c("Etapa de construção da amostra", "Municípios", "Tratados (2021–2025)"),
+  align = c("l", "r", "r")
+)
+```
+
+### 2.2 Distribuição das coortes tratadas (`2021–2025`)
+
+```{r tab-coortes}
+knitr::kable(
+  res$coortes_principal |>
+    dplyr::mutate(
+      anos_pre = g_trat - 2020L,
+      anos_pos = 2025L - g_trat + 1L,
+      participacao_pct = fmt_num(100 * n_municipios / sum(n_municipios), 1),
+      n_municipios = fmt_int(n_municipios)
+    ) |>
+    dplyr::select(g_trat, n_municipios, participacao_pct, anos_pre, anos_pos),
+  col.names = c("Coorte (Ano início)", "Municípios tratados", "Participação (%)", "Anos pré", "Anos pós"),
+  align = c("r", "r", "r", "r", "r")
+)
+```
+
+### 2.3 Experiências encerradas excluídas da análise (aba `encerradas`, `gid = 787273366`)
+
+```{r tab-encerradas}
+knitr::kable(
+  res$encerradas |>
+    dplyr::select(code_muni, name_muni, abbrev_state, ano_inicio, ano_fim),
+  col.names = c("Código IBGE", "Município (geobr)", "UF", "Ano início", "Ano fim"),
+  align = c("r", "l", "c", "r", "r")
+)
+```
+
+---
+
+## 3. Seleção na adoção e equilíbrio pré-tratamento
+
+Antes da ponderação sintética, verifica-se forte seleção positiva na adoção da Tarifa Zero: os `r fmt_int(r_ms$n_tratados)` municípios tratados possuem PIB per capita (`SMD = ` `r fmt_num(scm_p$balanco$smd_bruto[1], 3)`) e autonomia fiscal (`SMD = ` `r fmt_num(scm_p$balanco$smd_bruto[2], 3)`) muito superiores aos `r fmt_int(res$mahalanobis$n_doadores_total)` nunca-tratados, com índice de investimento ligeiramente menor (`SMD = ` `r fmt_num(scm_p$balanco$smd_bruto[3], 3)`) e taxa líquida de movimentação em `2020` muito próxima (`SMD = ` `r fmt_num(scm_p$balanco$smd_bruto[4], 3)`).
+
+A pré-seleção Mahalanobis (`K = 50`, união de `r fmt_int(res$mahalanobis$n_doadores_uniao)` doadores) já reduz fortemente o desequilíbrio, e os pesos sintéticos praticamente eliminam as diferenças médias nas 4 variáveis: no **SCM Clássico Empilhado**, o maior `|SMD|` cai para **`r fmt_num(max(abs(scm_p$balanco$smd_sintetico)), 3)`**; no **`multisynth`**, o maior `|SMD|` fica em **`r fmt_num(max(abs(ms_p$balanco$smd_sintetico)), 3)`**.
+
+### 3.1 Tabela de equilíbrio de covariáveis pré-tratamento (`2017–2019` e saldo `2020`)
+
+```{r tab-balanco}
+rotulos_cov <- c(
+  log_pib_pc = "Log(PIB per capita)",
+  autonomia = "IFGF Autonomia",
+  investimento = "IFGF Investimento",
+  taxa_saldo_pre = "Taxa de saldo CAGED (2020)"
+)
+
+tab_bal <- scm_p$balanco |>
+  dplyr::select(variavel, media_tratado, media_doador_bruto, smd_bruto, media_sint_scm = media_sintetico, smd_scm = smd_sintetico) |>
+  dplyr::left_join(
+    ms_p$balanco |>
+      dplyr::select(variavel, media_uniao = media_doador_uniao, smd_uniao = smd_doador_uniao, media_sint_ms = media_sintetico, smd_ms = smd_sintetico),
+    by = "variavel"
+  ) |>
+  dplyr::mutate(
+    Variavel = rotulos_cov[variavel],
+    dplyr::across(-c(variavel, Variavel), ~ fmt_num(.x, 3))
+  ) |>
+  dplyr::select(
+    Variavel,
+    media_tratado,
+    media_doador_bruto,
+    smd_bruto,
+    smd_uniao,
+    media_sint_ms,
+    smd_ms,
+    media_sint_scm,
+    smd_scm
+  )
+
+knitr::kable(
+  tab_bal,
+  col.names = c(
+    "Variável pré-tratamento",
+    "Tratados",
+    "Doadores brutos",
+    "SMD bruto",
+    "SMD Mahalanobis",
+    "Sint. multisynth",
+    "SMD multisynth",
+    "Sint. SCM Clássico",
+    "SMD SCM Clássico"
+  ),
+  align = c("l", rep("r", 8))
+)
+```
+
+```{r fig-balanceamento, fig.height = 4.4}
+plotar_balanceamento_covs(ms_p$balanco, scm_p$balanco)
+```
+
+### 3.2 Diagnóstico descritivo de porte formal e concentração regional (fora da estimação)
+
+Como o *donor pool* e os modelos usam estritamente as variáveis do guia (sem porte formal ou dummies regionais), a tabela abaixo registra o equilíbrio residual em `log(CLT 2019)`, `log(população 2017–2019)` e participação do eixo Sudeste/Sul:
+
+```{r tab-diag-residual}
+knitr::kable(
+  res$diag_residual |>
+    dplyr::mutate(
+      log_clt_2019 = fmt_num(log_clt_2019, 2),
+      log_pop_1719 = fmt_num(log_pop_1719, 2),
+      pct_se_sul = paste0(fmt_num(pct_se_sul, 1), "%")
+    ),
+  col.names = c("Grupo", "Log(Vínculos CLT 2019)", "Log(População 2017–2019)", "% Sudeste/Sul"),
+  align = c("l", "r", "r", "r")
+)
+```
+
+---
+
+## 4. Resultados principais: `multisynth` vs. SCM Clássico Empilhado
+
+Ambos os estimadores de Controle Sintético convergem para **ausência de efeito estatisticamente significativo da Tarifa Zero sobre a movimentação formal do CAGED** em `2020–2025`:
+
+- **Augmented SCM (`augsynth::multisynth`, principal, `fixedeff = FALSE`):** atinge ajuste pré-tratamento muito estreito na trajetória média (`pré-RMSPE = ` `r fmt_num(r_ms$rmspe_pre, 3)` p.p., `nu = ` `r fmt_num(r_ms$nu, 3)`), estimando um **ATT médio pós-tratamento em `taxa_saldo` de `r fmt_num(r_ms$att_medio, 3)` p.p.** (`EP = ` `r fmt_num(r_ms$ep, 3)`, IC 95% `r fmt_ic(r_ms$ic_inf, r_ms$ic_sup)`, `p = ` `r fmt_num(r_ms$p_valor, 3)`). Nenhum horizonte do *event study* (`e = -5..+4`) difere estatisticamente de zero a 5%.
+- **SCM Clássico Empilhado (`unit-by-unit` via `osqp`, amostra completa `n = ` `r fmt_int(r_scm$n_tratados)`):** estima um **ATT médio praticamente idêntico de `r fmt_num(r_scm$att_medio, 3)` p.p.** (`EP = ` `r fmt_num(r_scm$ep, 3)`, IC 95% `r fmt_ic(r_scm$ic_inf, r_scm$ic_sup)`, `p = ` `r fmt_num(r_scm$p_valor, 3)`). No *event study* sem efeito fixo, observa-se um desvio pontual isolado em `e = -4` (`r fmt_num(scm_p$dinamico$att[scm_p$dinamico$e == -4], 3)` p.p., `p = ` `r fmt_num(scm_p$dinamico$p_valor[scm_p$dinamico$e == -4], 3)`) e em `e = 0` (`r fmt_num(scm_p$dinamico$att[scm_p$dinamico$e == 0], 3)` p.p., `p = ` `r fmt_num(scm_p$dinamico$p_valor[scm_p$dinamico$e == 0], 3)`), que desaparece nos anos seguintes (`e = +1` a `+4`, todos nulos).
+- **Corte de qualidade pré-tratamento (`pré-RMSPE <= 2× mediana`):** como $T_{\text{pré}} \in [1, 5]$ com `K = 50` doadores, mais da metade das unidades cai estritamente no interior do casco convexo (mediana de `pré-RMSPE` individual igual a `r fmt_sci(r_scm$rmspe_pre_mediana_unid)` p.p.). Ao aplicar o critério padrão de Abadie et al. (2010), retêm-se **`r fmt_int(r_corte$n_tratados)` municípios** com ajuste pré-tratamento praticamente exato (`pré-RMSPE` da trajetória média de `r fmt_num(r_corte$rmspe_pre, 3)` p.p.), e o ATT médio converge virtualmente para zero: **`r fmt_num(r_corte$att_medio, 3)` p.p.** (`EP = ` `r fmt_num(r_corte$ep, 3)`, `p = ` `r fmt_num(r_corte$p_valor, 3)`).
+- **Decomposição em fluxos brutos:** tanto `taxa_admissoes` (`multisynth`: **`r fmt_num(adm_ms$resumo$att_medio, 3)` p.p.**, `p = ` `r fmt_num(adm_ms$resumo$p_valor, 3)`; SCM Clássico: **`r fmt_num(adm_scm$resumo$att_medio, 3)` p.p.**, `p = ` `r fmt_num(adm_scm$resumo$p_valor, 3)`) quanto `taxa_desligamentos` (`multisynth`: **`r fmt_num(desl_ms$resumo$att_medio, 3)` p.p.**, `p = ` `r fmt_num(desl_ms$resumo$p_valor, 3)`; SCM Clássico: **`r fmt_num(desl_scm$resumo$att_medio, 3)` p.p.**, `p = ` `r fmt_num(desl_scm$resumo$p_valor, 3)`) apresentam estimativas estatisticamente indistinguíveis de zero — descartando a hipótese de que a nulidade no saldo oculte aumento simultâneo de admissões e rotatividade.
+
+### 4.1 Tabela principal de resultados (`modelsummary`, PNG em estilo LaTeX `booktabs`)
+
+```{r tab-principal-modelsummary, results = "asis"}
+arq_princ <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = listas_ms$principal,
+  caminho_tex = file.path(dir_tex, "tab_principal_caged_scm.tex"),
+  caminho_png = file.path(dir_fig, "tab_principal_caged_scm.png"),
+  titulo = "Tabela 1: Impacto da Tarifa Zero na Movimentação Formal do CAGED (2020–2025, p.p.)",
+  notas = paste(
+    "Desfechos em p.p. sobre o estoque CLT defasado da RAIS (t-1). Erros-padrão em parênteses",
+    "(Wild Bootstrap 1.000 iter. no multisynth; Jackknife entre unidades no SCM Clássico) e IC 95% entre colchetes."
+  )
+)
+cat(sprintf("\n![](%s)\n\n", gsub("\\\\", "/", arq_princ$png)))
+```
+
+*Código LaTeX (`booktabs`, `modelsummary`):* [`tabelas_latex/tab_principal_caged_scm.tex`](tabelas_latex/tab_principal_caged_scm.tex).
+
+### 4.2 Event Study comparativo em tempo de evento (`e = -5..+4`)
+
+```{r tab-event-study}
+tab_es <- ms_p$dinamico |>
+  dplyr::select(e, att_ms = att, ep_ms = ep, ic_inf_ms = ic_inf, ic_sup_ms = ic_sup) |>
+  dplyr::left_join(
+    scm_p$dinamico |>
+      dplyr::select(e, n_trat_e, att_scm = att, ep_scm = ep, ic_inf_scm = ic_inf, ic_sup_scm = ic_sup),
+    by = "e"
+  ) |>
+  dplyr::transmute(
+    `e (t − g)` = e,
+    `N trat.` = fmt_int(n_trat_e),
+    `ATT (multisynth)` = fmt_sci(att_ms, 3),
+    `EP (multisynth)` = fmt_num(ep_ms, 3),
+    `IC 95% (multisynth)` = fmt_ic(ic_inf_ms, ic_sup_ms, 3),
+    `ATT (SCM Clássico)` = fmt_num(att_scm, 3),
+    `EP (SCM Clássico)` = fmt_num(ep_scm, 3),
+    `IC 95% (SCM Clássico)` = fmt_ic(ic_inf_scm, ic_sup_scm, 3)
+  )
+
+knitr::kable(tab_es, align = rep("r", 8))
+```
+
+```{r fig-event-study, fig.height = 5.0}
+plotar_event_study_comparativo(ms_p$dinamico, scm_p$dinamico)
+```
+
+```{r fig-event-study-decomp, fig.width = 10, fig.height = 4.6}
+plotar_event_study_decomp(adm_ms, adm_scm, desl_ms, desl_scm)
+```
+
+```{r fig-trajetorias, fig.height = 4.6}
+plotar_trajetorias_tratado_sintetico(ms_p$trajetorias, scm_p$dinamico)
+```
+
+### 4.3 Heterogeneidade por coorte de adoção (`2021–2025`)
+
+```{r tab-coortes-att}
+tab_c <- ms_p$coortes |>
+  dplyr::select(coorte, att_ms = att, ep_ms = ep, p_ms = p_valor) |>
+  dplyr::left_join(
+    scm_p$coortes |>
+      dplyr::select(coorte, n_tratados, att_scm = att, ep_scm = ep, rmspe_pre_mediana, razao_rmspe_mediana),
+    by = "coorte"
+  ) |>
+  dplyr::transmute(
+    Coorte = coorte,
+    `N trat.` = fmt_int(n_tratados),
+    `ATT multisynth` = fmt_num(att_ms, 3),
+    `EP multisynth` = fmt_num(ep_ms, 3),
+    `p (multisynth)` = fmt_num(p_ms, 3),
+    `ATT SCM Clássico` = fmt_num(att_scm, 3),
+    `EP SCM Clássico` = fmt_num(ep_scm, 3),
+    `Pré-RMSPE med.` = fmt_sci(rmspe_pre_mediana, 3),
+    `Razão Pós/Pré` = fmt_sci(razao_rmspe_mediana, 2)
+  )
+
+knitr::kable(tab_c, align = rep("r", 9))
+```
+
+### 4.4 Municípios com maior erro pré-tratamento no SCM Clássico (top 10)
+
+```{r tab-top-rmspe}
+knitr::kable(
+  scm_p$diag_unidades |>
+    dplyr::arrange(dplyr::desc(rmspe_pre)) |>
+    dplyr::slice_head(n = 10L) |>
+    dplyr::transmute(
+      `Código IBGE` = code_muni,
+      Município = name_muni,
+      UF = abbrev_state,
+      Coorte = g_trat,
+      `Pré-RMSPE` = fmt_num(rmspe_pre, 3),
+      `Pós-RMSPE` = fmt_num(rmspe_pos, 3),
+      `Razão` = fmt_num(razao_rmspe, 2),
+      `ATT unidade` = fmt_num(att_unidade, 3),
+      `Doad. ativos` = fmt_int(n_doadores_ativos)
+    ),
+  align = c("r", "l", "c", "r", "r", "r", "r", "r", "r")
+)
+```
+
+### 4.5 Gráficos individuais de todos os municípios tratados (Observado vs. Controle Sintético)
+
+Os gráficos individuais no padrão clássico de Controle Sintético (linha preta contínua espessa = município observado; linha preta tracejada = controle sintético; linha vertical tracejada cinza = ano de início da Tarifa Zero; eixo vertical em taxa líquida anual do CAGED em p.p. sobre o estoque CLT defasado) são apresentados abaixo para **todos os `r fmt_int(nrow(scm_p$diag_unidades))` municípios tratados do painel principal (`2021–2025`, Novo CAGED)** e, em seguida, para **todos os `r fmt_int(nrow(res$robustez$antigo_1519_scm$diag_unidades))` municípios tratados da robustez histórica (`2015–2019`, Antigo CAGED)**, totalizando **`r fmt_int(nrow(scm_p$diag_unidades) + nrow(res$robustez$antigo_1519_scm$diag_unidades))` gráficos individuais** salvos em `caged_scm_files/figure-gfm/cidades/`. *(Ficam fora apenas as `r nrow(res$encerradas)` experiências encerradas e municípios sem janela pré/pós válida nas duas séries — adoções `<= 2014`, `2020` e `2026`.)*
+
+```{r gerar-graficos-cidades, include = FALSE}
+dir_cidades <- file.path(dir_fig, "cidades")
+prefixo_cidades <- file.path("caged_scm_files", "figure-gfm", "cidades")
+catalogo_princ <- exportar_graficos_cidades_scm(
+  scm_obj = scm_p,
+  dir_saida = dir_cidades,
+  prefixo_rel = prefixo_cidades
+)
+
+catalogo_antigo <- exportar_graficos_cidades_scm(
+  scm_obj = res$robustez$antigo_1519_scm,
+  dir_saida = dir_cidades,
+  prefixo_rel = prefixo_cidades
+)
+```
+
+```{r catalogo-todas-cidades, results = "asis"}
+imprimir_coortes <- function(cat_df, sufixo_titulo = "") {
+  for (g in sort(unique(cat_df$g_trat))) {
+    sub_g <- cat_df[cat_df$g_trat == g, , drop = FALSE]
+    cat(sprintf("\n#### Coorte %d — %d municípios%s\n\n", g, nrow(sub_g), sufixo_titulo))
+    for (i in seq_len(nrow(sub_g))) {
+      r_i <- sub_g[i, ]
+      cat(sprintf(
+        "**%s (%s)** — IBGE `%d` | Coorte %d | Pré-RMSPE: `%s` p.p. | ATT: `%s` p.p.\n\n![](%s)\n\n",
+        r_i$name_muni,
+        r_i$abbrev_state,
+        r_i$code_muni,
+        r_i$g_trat,
+        fmt_sci(r_i$rmspe_pre, 3),
+        fmt_num(r_i$att_unidade, 3),
+        r_i$arquivo_rel
+      ))
+    }
+  }
+}
+
+imprimir_coortes(catalogo_princ, " (painel principal — Novo CAGED 2020–2025)")
+imprimir_coortes(catalogo_antigo, " (robustez histórica — Antigo CAGED 2013–2019)")
+```
+
+---
+
+## 5. Validação causal: Placebo no tempo e Placebo no espaço
+
+1. **Placebo no tempo (`-2 anos`, pré-período `2020–2023`, `r fmt_int(r_pl_ms$n_tratados)` municípios reais das coortes `2024–2025` atribuídos a datas fictícias `2022–2023`, excluindo integralmente tratados reais `<= 2023`, `2026` e encerradas):** por causa da quebra metodológica do CAGED em `2020`, não é possível antecipar em `-3 anos` sem cruzar a quebra de série; utiliza-se o maior deslocamento limpo com $T_{\text{pré}} \ge 2$ dentro do Novo CAGED (`-2 anos`). Ambos os métodos retornam **efeito placebo estatisticamente indistinguível de zero** — **`r fmt_num(r_pl_ms$att_medio, 3)` p.p.** (`EP = ` `r fmt_num(r_pl_ms$ep, 3)`, `p = ` `r fmt_num(r_pl_ms$p_valor, 3)`) no `multisynth` e **`r fmt_num(r_pl_scm$att_medio, 3)` p.p.** (`EP = ` `r fmt_num(r_pl_scm$ep, 3)`, `p = ` `r fmt_num(r_pl_scm$p_valor, 3)`) no SCM clássico empilhado.
+2. **Placebo no espaço (`r scm_p$placebo_espaco$n_placebos` municípios nunca-tratados sob o mesmo algoritmo SCM clássico e mesma distribuição de coortes):** tanto a distribuição da **razão pós/pré-RMSPE** (**`p = ` `r fmt_num(r_scm$p_placebo_rmspe, 3)`**, exibida em escala `log10` no Painel B porque o ajuste exato no casco convexo com $T_{\text{pré}} \le 5$ produz denominadores da ordem de `10^-6`) quanto o **Pós-RMSPE direto** (mediana de **`r fmt_num(r_scm$rmspe_pos_mediana_unid, 2)` p.p.** nos tratados contra **`r fmt_num(stats::median(scm_p$placebo_espaco$unidades$rmspe_pos, na.rm = TRUE), 2)` p.p.** nos placebos, **`p = ` `r fmt_num(r_scm$p_placebo_pos_rmspe, 3)`**) e a permutação da média do ATT (**`p = ` `r fmt_num(r_scm$p_placebo_att, 3)`**) confirmam que a trajetória pós-tratamento dos municípios com Tarifa Zero não se descola da variação aleatória observada em municípios sem a política.
+
+```{r fig-placebos, fig.height = 4.6}
+plotar_placebos(
+  res$robustez$placebo_tempo_ms$dinamico,
+  res$robustez$placebo_tempo_scm$dinamico,
+  scm_p$diag_unidades,
+  scm_p$placebo_espaco
+)
+```
+
+---
+
+## 6. Bateria completa de robustez
+
+As três tabelas abaixo consolidam todas as especificações alternativas estimadas:
+
+- **Robustez A:** placebo no tempo (`-2 anos`), restrição às **coortes `2022–2025` com efeito fixo (`fixedeff = TRUE`, `r fmt_int(r_2225_ms$n_tratados)` tratados, $T_{\text{pré}} \in [2, 5]$)**, painel histórico separado do **Antigo CAGED (`2013–2019`, coortes `2015–2019`, `r fmt_int(r_ant_ms$n_tratados)` tratados, `fixedeff = TRUE`)** e denominador CLT estritamente pré-tratamento (**estoque fixo `2019`**).
+- **Robustez B (`multisynth`) e Robustez C (SCM Clássico):** sensibilidade do *donor pool* Mahalanobis (`K = 30` e `K = 100`), remoção das covariáveis auxiliares, valores extremos de *pooling* (`nu = 0` e `nu = 1`), restrição à modalidade `Ônibus` urbano (`r fmt_int(res$robustez$onibus_ms$resumo$n_tratados)` tratados), exclusão dos `r length(res$quedas_rais$municipios_afetados)` municípios com quedas transitórias na RAIS CLT, fluxos de admissões/desligamentos no SCM clássico e desfechos em escala logarítmica (`log(admissoes)` e `log(desligamentos)`).
+
+Em **100% das `r fmt_int(nrow(res$tabelas$resumo_geral))` estimações realizadas** (principais, decomposições, placebos e robustez), o ATT médio é **estatisticamente indistinguível de zero** ao nível de 5% (menor p-valor em toda a bateria: `p = ` `r fmt_num(min(res$tabelas$resumo_geral$p_valor, na.rm = TRUE), 3)`). Em especial, nas **coortes `2022–2025` com `fixedeff = TRUE`** — que removem o aviso de conservadorismo do *wild bootstrap* sem efeito fixo — o `multisynth` estima **`r fmt_num(r_2225_ms$att_medio, 3)` p.p.** (`EP = ` `r fmt_num(r_2225_ms$ep, 3)`, `p = ` `r fmt_num(r_2225_ms$p_valor, 3)`) e o SCM clássico estima **`r fmt_num(r_2225_scm$att_medio, 3)` p.p.** (`EP = ` `r fmt_num(r_2225_scm$ep, 3)`, `p = ` `r fmt_num(r_2225_scm$p_valor, 3)`). Na escala logarítmica, `log(admissoes)` (`r fmt_num(res$robustez$log_adm_ms$resumo$att_medio, 3)` no `multisynth`, `r fmt_num(res$robustez$log_adm_scm$resumo$att_medio, 3)` no SCM) e `log(desligamentos)` (`r fmt_num(res$robustez$log_desl_ms$resumo$att_medio, 3)` e `r fmt_num(res$robustez$log_desl_scm$resumo$att_medio, 3)`) permanecem igualmente nulos.
+
+### 6.1 Robustez A — Placebo no tempo, coortes `2022–2025` (FE), Antigo CAGED e denominador fixo `2019` (`modelsummary`, PNG)
+
+```{r tab-rob-a-modelsummary, results = "asis"}
+arq_rob_a <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = listas_ms$robustez_a,
+  caminho_tex = file.path(dir_tex, "tab_robustez_a_caged_scm.tex"),
+  caminho_png = file.path(dir_fig, "tab_robustez_a_caged_scm.png"),
+  titulo = "Tabela 2 (Painel A): Robustez — Placebo no Tempo (-2a), Coortes 2022–2025 (FE), Antigo CAGED e Denom. Fixo 2019",
+  notas = paste(
+    "Desfecho: taxa líquida de movimentação do CAGED em p.p. (colunas 7-8 normalizadas pelo estoque CLT fixo de 2019).",
+    "Erros-padrão em parênteses e IC 95% entre colchetes."
+  )
+)
+cat(sprintf("\n![](%s)\n\n", gsub("\\\\", "/", arq_rob_a$png)))
+```
+
+*Código LaTeX (`booktabs`, `modelsummary`):* [`tabelas_latex/tab_robustez_a_caged_scm.tex`](tabelas_latex/tab_robustez_a_caged_scm.tex).
+
+### 6.2 Robustez B — Augmented SCM (`multisynth`): `K`, covariáveis, `nu`, amostra e logs (`modelsummary`, PNG)
+
+```{r tab-rob-b-modelsummary, results = "asis"}
+arq_rob_b <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = listas_ms$robustez_b,
+  caminho_tex = file.path(dir_tex, "tab_robustez_b_caged_scm.tex"),
+  caminho_png = file.path(dir_fig, "tab_robustez_b_caged_scm.png"),
+  titulo = "Tabela 2 (Painel B): Robustez — Augmented SCM (multisynth): K, Covariáveis, nu, Amostra e Escala Log",
+  notas = paste(
+    "Colunas (1)-(7) em p.p. (taxa_saldo); colunas (8)-(9) em log-pontos (log_admissoes e log_desligamentos).",
+    "Erros-padrão Wild Bootstrap (1.000 iter.) em parênteses e IC 95% entre colchetes."
+  )
+)
+cat(sprintf("\n![](%s)\n\n", gsub("\\\\", "/", arq_rob_b$png)))
+```
+
+*Código LaTeX (`booktabs`, `modelsummary`):* [`tabelas_latex/tab_robustez_b_caged_scm.tex`](tabelas_latex/tab_robustez_b_caged_scm.tex).
+
+### 6.3 Robustez C — SCM Clássico Empilhado: `K`, covariáveis, amostra, fluxos e logs (`modelsummary`, PNG)
+
+```{r tab-rob-c-modelsummary, results = "asis"}
+arq_rob_c <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = listas_ms$robustez_c,
+  caminho_tex = file.path(dir_tex, "tab_robustez_c_caged_scm.tex"),
+  caminho_png = file.path(dir_fig, "tab_robustez_c_caged_scm.png"),
+  titulo = "Tabela 2 (Painel C): Robustez — SCM Clássico Empilhado: K, Covariáveis, Amostra, Fluxos e Escala Log",
+  notas = paste(
+    "Colunas (1)-(7) em p.p. sobre estoque CLT (t-1); colunas (8)-(9) em log-pontos (admissões e desligamentos).",
+    "Erros-padrão Jackknife entre unidades em parênteses e IC 95% entre colchetes."
+  )
+)
+cat(sprintf("\n![](%s)\n\n", gsub("\\\\", "/", arq_rob_c$png)))
+```
+
+*Código LaTeX (`booktabs`, `modelsummary`):* [`tabelas_latex/tab_robustez_c_caged_scm.tex`](tabelas_latex/tab_robustez_c_caged_scm.tex).
+
+---
+
+## 7. Síntese, limitações e distinção entre fatos verificados e hipóteses
+
+### Fatos verificados nos dados
+1. **Efeito médio nulo e consistente entre os dois estimadores de Controle Sintético:** no painel principal do Novo CAGED (`2020–2025`, `r fmt_int(r_ms$n_tratados)` tratados em `2021–2025`), o `multisynth` estima **`r fmt_num(r_ms$att_medio, 3)` p.p.** (IC 95% `r fmt_ic(r_ms$ic_inf, r_ms$ic_sup)`, `p = ` `r fmt_num(r_ms$p_valor, 3)`) e o SCM Clássico Empilhado estima **`r fmt_num(r_scm$att_medio, 3)` p.p.** (IC 95% `r fmt_ic(r_scm$ic_inf, r_scm$ic_sup)`, `p = ` `r fmt_num(r_scm$p_valor, 3)`). Ao filtrar os `r fmt_int(r_corte$n_tratados)` municípios com `pré-RMSPE <= 2× mediana`, a estimativa recua para **`r fmt_num(r_corte$att_medio, 3)` p.p.** (`p = ` `r fmt_num(r_corte$p_valor, 3)`).
+2. **Nulidade replicada na decomposição de fluxos e em todas as `r fmt_int(nrow(res$tabelas$robustez_a) + nrow(res$tabelas$robustez_b))` checagens de robustez:** não há efeito estatisticamente significativo em `taxa_admissoes`, `taxa_desligamentos`, denominador fixo `2019`, `log(admissoes)`, `log(desligamentos)`, coortes `2022–2025` com `fixedeff = TRUE`, Antigo CAGED `2013–2019` (`2015–2019`, `fixedeff = TRUE`), `K = 30/100`, `nu = 0/1`, sem covariáveis, modalidade `Ônibus` urbano ou exclusão das quedas transitórias da RAIS CLT.
+3. **Validação em placebos:** o placebo no tempo (`-2 anos`, `2020–2023`, `r fmt_int(r_pl_ms$n_tratados)` tratados) é estatisticamente nulo em ambos os estimadores (`p = ` `r fmt_num(r_pl_ms$p_valor, 3)` no `multisynth`; `p = ` `r fmt_num(r_pl_scm$p_valor, 3)` no SCM clássico), e o placebo no espaço (`r fmt_int(scm_p$placebo_espaco$n_placebos)` controles) confirma ausência de excesso de erro pós-tratamento nos tratados (`p = ` `r fmt_num(r_scm$p_placebo_rmspe, 3)` na razão pós/pré-RMSPE; `p = ` `r fmt_num(r_scm$p_placebo_pos_rmspe, 3)` no pós-RMSPE direto; `p = ` `r fmt_num(r_scm$p_placebo_att, 3)` na permutação do ATT).
+4. **Equilíbrio pré-tratamento nas covariáveis do guia vs. diferenças residuais fora do modelo:** os pesos sintéticos reduzem o maior `|SMD|` nas 4 variáveis do guia (`log_pib_pc`, `autonomia`, `investimento` e `taxa_saldo_pre`) para **`r fmt_num(max(abs(ms_p$balanco$smd_sintetico)), 3)`** no `multisynth` e **`r fmt_num(max(abs(scm_p$balanco$smd_sintetico)), 3)`** no SCM clássico, mas persiste concentração regional mais alta no eixo Sudeste/Sul nos tratados (`r fmt_num(res$diag_residual$pct_se_sul[1], 1)`% vs. `r fmt_num(res$diag_residual$pct_se_sul[3], 1)`% no sintético `multisynth`).
+
+### Hipóteses interpretativas (não testáveis diretamente nesta base)
+- **Ausência de resposta agregada no emprego formal de curto prazo ou efeitos localizados em nichos:** a gratuidade no transporte coletivo pode reduzir o custo de deslocamento de trabalhadores já empregados (efeito renda/bem-estar) ou estimular atividades informais e comércio local sem gerar aumento líquido detectável no saldo agregado CLT no horizonte de 1 a 4 anos.
+- **Substituição do vale-transporte com baixo impacto marginal na demanda por trabalho formal:** para empregadores que já recolhiam vale-transporte, a economia de custo laboral municipal pode ser pequena frente a outros determinantes macroeconômicos de contratação, ou concentrada em setores específicos (comércio e serviços presenciais) diluídos no agregado municipal do CAGED.
+
+### Limitações metodológicas e artefatos produzidos
+- **Janela pré-tratamento curta imposta pela quebra de `2020`:** respeitar a não comparabilidade entre Antigo e Novo CAGED limita $T_{\text{pré}}$ a `1`–`5` anos no painel principal `2020–2025` (exigindo `fixedeff = FALSE` quando a coorte `2021` é incluída, onde o `augsynth` adverte para conservadorismo do *wild bootstrap*). A convergência de sinal e nulidade na robustez `2022–2025` com `fixedeff = TRUE` (`p = ` `r fmt_num(r_2225_ms$p_valor, 3)`) e no Antigo CAGED `2013–2019` (`p = ` `r fmt_num(r_ant_ms$p_valor, 3)`) mitiga essa limitação.
+- **Granularidade anual de `Ano_inicio` e choque de `2020`:** o ano de adoção `e = 0` mistura meses pré e pós-implementação, e `2020` combina a estreia do Novo CAGED com a pandemia de COVID-19.
+- **Tabelas `modelsummary` (PNG embutidos acima + LaTeX `booktabs` para artigo):**
+  - [`tabelas_latex/tab_principal_caged_scm.tex`](tabelas_latex/tab_principal_caged_scm.tex)
+  - [`tabelas_latex/tab_robustez_a_caged_scm.tex`](tabelas_latex/tab_robustez_a_caged_scm.tex)
+  - [`tabelas_latex/tab_robustez_b_caged_scm.tex`](tabelas_latex/tab_robustez_b_caged_scm.tex)
+  - [`tabelas_latex/tab_robustez_c_caged_scm.tex`](tabelas_latex/tab_robustez_c_caged_scm.tex)
+- **Reprodutibilidade:** o relatório completo pode ser regenerado a partir da raiz do repositório com:
+  ```bash
+  Rscript analises/tests/test_caged_scm.R
+  Rscript analises/caged_scm.R
+  Rscript -e "rmarkdown::render('analises/caged_scm.Rmd', output_format = 'github_document')"
+  ```

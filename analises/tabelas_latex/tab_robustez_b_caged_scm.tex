@@ -1,0 +1,24 @@
+\begin{table}
+\centering
+\caption{\label{tab:tab-rob-b-modelsummary}Tabela 2 (Painel B): Robustez — Augmented SCM (multisynth): K, Covariáveis, nu, Amostra e Escala Log}
+\centering
+\begin{tabular}[t]{lccccccccc}
+\toprule
+  & (1) K=30 & (2) K=100 & (3) Sem Covs & (4) nu = 0 & (5) nu = 1 & (6) Ônibus & (7) S/ Quedas & (8) Log(Adm.) & (9) Log(Desl.)\\
+\midrule
+ATT Médio (Pós) & -0.277 & -0.438 & -0.541 & -0.353 & -0.312 & -0.341 & -0.386 & -0.001 & -0.003\\
+ & (0.320) & (0.345) & (0.348) & (0.330) & (0.323) & (0.331) & (0.324) & (0.139) & (0.133)\\
+ & {}[-0.860; 0.409] & {}[-1.092; 0.243] & {}[-1.226; 0.126] & {}[-1.008; 0.300] & {}[-0.956; 0.326] & {}[-0.960; 0.323] & {}[-1.010; 0.235] & {}[-0.253; 0.289] & {}[-0.269; 0.247]\\
+\midrule
+Estimador & multisynth & multisynth & multisynth & multisynth (nu=0) & multisynth (nu=1) & multisynth & multisynth & multisynth & multisynth\\
+Donor pool & União K=30 & União K=100 & União K=50 & União K=50 & União K=50 & União K=50 & União K=50 & União K=50 & União K=50\\
+Covariáveis & PIB + IFGF (2) & PIB + IFGF (2) & Nenhuma & PIB + IFGF (2) & PIB + IFGF (2) & PIB + IFGF (2) & PIB + IFGF (2) & PIB + IFGF (2) & PIB + IFGF (2)\\
+Pré-RMSPE (traj.) & 0.043 & 1.037 & 0.403 & 0.100 & 0.000 & 0.000 & 0.628 & 0.000 & 0.000\\
+HHI médio dos pesos & 7.308e-04 & 6.757e-04 & 5.391e-04 & 7.764e-04 & 6.959e-04 & 8.297e-04 & 5.722e-04 & 6.944e-04 & 7.105e-04\\
+N Municípios tratados & 166 & 166 & 166 & 166 & 166 & 164 & 166 & 166 & 166\\
+N Doadores no pool & 2095 & 3360 & 2652 & 2652 & 2652 & 2608 & 2643 & 2652 & 2642\\
+\bottomrule
+\multicolumn{10}{l}{\rule{0pt}{1em}* p $<$ 0.1, ** p $<$ 0.05, *** p $<$ 0.01}\\
+\multicolumn{10}{l}{\rule{0pt}{1em}Colunas (1)-(7) em p.p. (taxa_saldo); colunas (8)-(9) em log-pontos (log_admissoes e log_desligamentos). Erros-padrão Wild Bootstrap (1.000 iter.) em parênteses e IC 95\% entre colchetes.}\\
+\end{tabular}
+\end{table}

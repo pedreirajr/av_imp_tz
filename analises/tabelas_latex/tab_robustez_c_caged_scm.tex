@@ -1,0 +1,24 @@
+\begin{table}
+\centering
+\caption{\label{tab:tab-rob-c-modelsummary}Tabela 2 (Painel C): Robustez — SCM Clássico Empilhado: K, Covariáveis, Amostra, Fluxos e Escala Log}
+\centering
+\begin{tabular}[t]{lccccccccc}
+\toprule
+  & (1) K=30 & (2) K=100 & (3) Sem Covs & (4) Ônibus & (5) S/ Quedas & (6) Taxa Adm. & (7) Taxa Desl. & (8) Log(Adm.) & (9) Log(Desl.)\\
+\midrule
+ATT Médio (Pós) & -0.519 & -0.535 & -0.562 & -0.394 & -0.458 & -1.025 & -0.377 & -0.017 & -0.012\\
+ & (0.341) & (0.348) & (0.344) & (0.319) & (0.321) & (0.811) & (0.731) & (0.018) & (0.018)\\
+ & {}[-1.187; 0.149] & {}[-1.218; 0.147] & {}[-1.235; 0.112] & {}[-1.019; 0.232] & {}[-1.088; 0.171] & {}[-2.616; 0.565] & {}[-1.810; 1.057] & {}[-0.053; 0.019] & {}[-0.047; 0.024]\\
+\midrule
+Estimador & SCM Empilhado & SCM Empilhado & SCM Empilhado & SCM Empilhado & SCM Empilhado & SCM Empilhado & SCM Empilhado & SCM Empilhado & SCM Empilhado\\
+Donor pool & Top-30/unid. & Top-100/unid. & Top-50/unid. & Top-50/unid. & Top-50/unid. & Top-50/unid. & Top-50/unid. & Top-50/unid. & Top-50/unid.\\
+Covariáveis & PIB + IFGF (2) & PIB + IFGF (2) & Nenhuma & PIB + IFGF (2) & PIB + IFGF (2) & PIB + IFGF (2) & PIB + IFGF (2) & PIB + IFGF (2) & PIB + IFGF (2)\\
+Pré-RMSPE (traj.) & 0.504 & 0.321 & 0.418 & 0.477 & 0.423 & 1.062 & 0.786 & 0.015 & 0.007\\
+HHI médio dos pesos & 0.2302 & 0.1214 & 0.1501 & 0.1711 & 0.1708 & 0.2073 & 0.2065 & 0.1718 & 0.1895\\
+N Municípios tratados & 166 & 166 & 166 & 164 & 166 & 166 & 166 & 166 & 166\\
+N Doadores no pool & 2095 & 3360 & 2652 & 2608 & 2643 & 2652 & 2652 & 2652 & 2642\\
+\bottomrule
+\multicolumn{10}{l}{\rule{0pt}{1em}* p $<$ 0.1, ** p $<$ 0.05, *** p $<$ 0.01}\\
+\multicolumn{10}{l}{\rule{0pt}{1em}Colunas (1)-(7) em p.p. sobre estoque CLT (t-1); colunas (8)-(9) em log-pontos (admissões e desligamentos). Erros-padrão Jackknife entre unidades em parênteses e IC 95\% entre colchetes.}\\
+\end{tabular}
+\end{table}
