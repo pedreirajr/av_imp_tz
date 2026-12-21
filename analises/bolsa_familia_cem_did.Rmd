@@ -1,0 +1,551 @@
+---
+title: "Impacto da Tarifa Zero no Número de Famílias Beneficiárias do Bolsa Família: CEM + Staggered DiD (Callaway & Sant'Anna)"
+output:
+  github_document:
+    toc: true
+    toc_depth: 3
+    html_preview: false
+params:
+  usar_cache: false
+  biters: 1000
+---
+
+<!-- bolsa_familia_cem_did.md é gerado a partir de bolsa_familia_cem_did.Rmd. Edite o arquivo .Rmd. -->
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 9,
+  fig.height = 5.2,
+  dpi = 150
+)
+
+caminho_script <- if (file.exists("bolsa_familia_cem_did.R")) {
+  "bolsa_familia_cem_did.R"
+} else {
+  file.path("analises", "bolsa_familia_cem_did.R")
+}
+
+source(caminho_script, encoding = "UTF-8")
+
+fmt_num <- function(x, dig = 4) {
+  ifelse(
+    is.na(x),
+    "—",
+    formatC(x, digits = dig, format = "f", decimal.mark = ",", big.mark = ".")
+  )
+}
+
+fmt_int <- function(x) {
+  ifelse(
+    is.na(x),
+    "—",
+    formatC(as.integer(x), format = "d", big.mark = ".", decimal.mark = ",")
+  )
+}
+
+fmt_pct <- function(x, dig = 1) {
+  ifelse(
+    is.na(x),
+    "—",
+    paste0(formatC(x, digits = dig, format = "f", decimal.mark = ",", big.mark = "."), "%")
+  )
+}
+
+fmt_ic <- function(inf, sup, dig = 4) {
+  sprintf("[%s; %s]", fmt_num(inf, dig), fmt_num(sup, dig))
+}
+
+res <- rodar_analise_completa(
+  usar_cache = isTRUE(params$usar_cache),
+  biters = as.integer(params$biters)
+)
+
+princ_resumo <- res$modelos$principal_log_familias$tabs$resumo
+princ_din <- res$modelos$principal_log_familias$tabs$dinamico
+princ_leads_sig <- princ_din |>
+  dplyr::filter(termo < -1L, sig_95)
+princ_pre_e8 <- princ_din$att[princ_din$termo == -8L]
+princ_pre_e2 <- princ_din$att[princ_din$termo == -2L]
+princ_pos_e0 <- princ_din$att[princ_din$termo == 0L]
+princ_pos_e4 <- princ_din$att[princ_din$termo == 4L]
+inclinacao_pre <- (0 - princ_pre_e8) / 7
+inclinacao_pos <- princ_pos_e4 / 5
+att_pct_aprox <- (exp(princ_resumo$att_simples) - 1) * 100
+
+cem_max_smd <- max(abs(res$cem$balanceamento$tabela$smd_ajustado))
+cem_min_vr <- min(res$cem$balanceamento$tabela$razao_var_ajustada)
+cem_max_vr <- max(res$cem$balanceamento$tabela$razao_var_ajustada)
+psm_max_smd <- max(abs(res$psm$balanceamento$tabela$smd_ajustado))
+
+log_specs_resumo <- res$tabelas$resumo_geral |>
+  dplyr::filter(desfecho == "log_familias")
+min_att_log <- min(log_specs_resumo$att_simples)
+max_att_log <- max(log_specs_resumo$att_simples)
+max_wald_geral <- max(res$tabelas$resumo_geral$p_pretrend_wald, na.rm = TRUE)
+pct_se_sul_trat <- res$diag_residual_cem$pct_se_sul_pond[res$diag_residual_cem$tratado == 1L]
+pct_se_sul_ctrl <- res$diag_residual_cem$pct_se_sul_pond[res$diag_residual_cem$tratado == 0L]
+pre_g2023 <- res$modelos$principal_log_familias$est$pre_cells |>
+  dplyr::filter(coorte_g == 2023L)
+```
+
+## 1. Objetivo, fontes oficiais e estratégia de identificação
+
+Este relatório avalia o efeito da adoção municipal da **Tarifa Zero** sobre o **número de famílias beneficiárias do Bolsa Família** (`2013–2025`), combinando **Coarsened Exact Matching (CEM)** com o estimador de **Diferenças-em-Diferenças escalonado de Callaway & Sant'Anna (`did::att_gt`)** e **Event Study** prévio para testar a hipótese identificadora de tendências paralelas.
+
+> **Síntese do diagnóstico de identificação:** embora o CEM em quintis alcance equilíbrio praticamente exato nas três covariáveis fiscais e econômicas (`L1` de `r fmt_num(res$cem$balanceamento$l1_bruto, 4)` para `r fmt_num(res$cem$balanceamento$l1_ajustado, 4)`, `|SMD| <= ` `r fmt_num(cem_max_smd, 3)`, retendo `r res$cem$balanceamento$n_trat_retidos`/`r res$cem$balanceamento$n_trat_total` tratados), **o Event Study rejeita claramente a hipótese de tendências paralelas** (`p-valor Wald = ` `r fmt_num(princ_resumo$p_pretrend_wald, 4)`, com `r nrow(princ_leads_sig)` leads individuais simultaneamente significativos a 95% e inclinação ascendente monotônica pré-tratamento de aproximadamente `+` `r fmt_num(inclinacao_pre, 3)` log-pontos/ano entre `e = -8` e `e = -1`). Consequentemente, o ATT positivo estimado pelo DiD (`+` `r fmt_num(princ_resumo$att_simples, 4)` log-pontos, ou aproximadamente `+` `r fmt_pct(att_pct_aprox, 1)`) **não pode ser interpretado diretamente como efeito causal isolado da Tarifa Zero** sem considerar a trajetória pré-existente e a interação com a expansão nacional do Auxílio Brasil / Novo Bolsa Família pós-2021.
+
+### 1.1 Fontes oficiais utilizadas (extração em `r format(res$data_extracao, "%d/%m/%Y")`)
+
+Todas as bases são lidas diretamente de suas fontes oficiais em memória/`tempdir()`, sem gravar nem versionar arquivos de dados no repositório (cache local estritamente *opt-in* via `--usar-cache`):
+
+- **Bolsa Família (desfecho):** `bolsa_familia_mensal_municipio.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data) de `pedreirajr/av_imp_tz`). Conforme auditoria do PR #20, utiliza-se **`qtd_familias`** (número de famílias beneficiárias, isto é, NIS distintos dos titulares — não indivíduos), variável consistente com os totais oficiais do MDS ao longo de toda a série `2013–2025`. Os campos monetários `valor_total` e `valor_medio` **não** entram na estimação por serem subestimados na folha regular do Auxílio Brasil (`2021-12` a `2023-02`, ausência do Benefício Extraordinário e descontos de consignado).
+- **Riqueza municipal:** `pib_municipal_per_capita.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data)), via `log(pib_pc)` médio pré-tratamento (além da população implícita `pib * 1000 / pib_pc` para a taxa por 1.000 habitantes na robustez e o diagnóstico de porte).
+- **Capacidade de investimento e autonomia fiscal:** `firjan_dados_longo_completo.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data)), indicadores `investimento` e `autonomia` (`tipo == "indice"`, escala `[0, 1]`, preservando `"Dados Indisponíveis"` como `NA`, nunca `0`).
+- **Cadastro de Tarifa Zero:** planilha pública [TZ no Brasil — Google Planilhas](https://docs.google.com/spreadsheets/d/10dHfQIlruRbNq7Ml9ENoUQmi06JOyaRN5wvz-jMrjkA/edit?gid=787273366#gid=787273366) (Daniel Santini, FAU-USP / Harvard Dataverse `doi:10.7910/DVN/QD2E2P`), acessada diretamente pelo pacote **`googlesheets4` sem necessidade de autenticação** (`googlesheets4::gs4_deauth()`), lendo explicitamente as abas **`vigentes`** (`gid = 1819998120`) e **`encerradas`** (`gid = 787273366`).
+- **Referência territorial:** união de `geobr::read_municipality(2022)` e `geobr::lookup_muni(2022)` (`5.571` municípios oficiais, incluindo Fernando de Noronha `2605459` e Boa Esperança do Norte `5101837`).
+
+### 1.2 Decisões de desenho econométrico
+
+1. **Frequência anual (`2013–2025`) e desfecho principal `log(média mensal anual de qtd_familias)`:** como `Ano_inicio` na planilha *TZ no Brasil* tem granularidade anual e `2026` possui apenas quatro meses no Parquet do Bolsa Família (`2026-01` a `2026-04`), agrega-se o painel em frequência anual de `2013` a `2025`, exigindo `12` meses completos em todos os `13` anos. O logaritmo natural da média mensal anual permite interpretação aproximada em variação percentual ($\approx (e^{\hat{\tau}} - 1) \times 100\%$), evita que grandes municípios dominem o ATT agregado e cobre `2024–2025` sem depender da população anual do PIB (publicada até `2023`). Como desfechos alternativos, estimam-se a **taxa de famílias por 1.000 habitantes** (denominador populacional fixo do baseline `2017–2019`, evitando endogeneidade pós-tratamento) e **`log(qtd_familias)` em dezembro** (posição de fim de ano).
+2. **Coortes principais `2021–2025` e baseline `2017–2019`:** garante `8` a `12` anos pré-tratamento para o Event Study, alinha o conjunto de municípios tratados aos estudos de CAGED (PR #26) e Controle Sintético do Bolsa Família (PR #29) e mantém as covariáveis pré-tratamento estritamente pré-pandemia (`2017–2019`). A coorte `2026` entra como `g = 0` no principal (idêntico ao PR #26) e é excluída na robustez; as coortes ampliadas (`2017–2025` e `2014–2025`), o baseline `2013–2019` e o subpainel `2020–2025` também são avaliados na bateria de robustez.
+3. **Pré-processamento via CEM (`q5`) + Callaway & Sant'Anna Doubly Robust (`did::att_gt`):** o CEM em quintis atua estritamente sobre as três covariáveis fiscais/econômicas (`log_pib_pc`, `autonomia`, `investimento`), sem parear diretamente sobre níveis pré-tratamento do desfecho (evitando viés de regressão à média no DiD). Os pesos ATT resultantes alimentam `did::att_gt(..., weightsname = "peso_matching", xformla = ~ log_pib_pc + autonomia + investimento, est_method = "dr", control_group = "nevertreated", base_period = "universal", clustervars = "code_muni", bstrap = TRUE, cband = TRUE, biters = 1000)`.
+
+---
+
+## 2. Auditoria das bases e funil da amostra
+
+Na auditoria automática das fontes:
+
+- **Planilha *TZ no Brasil* (`googlesheets4::gs4_deauth()`):** `r fmt_int(res$auditoria_tz$n_vigentes)` registros em `vigentes` (`gid = 1819998120`) e **`r fmt_int(res$auditoria_tz$n_encerradas)` experiências encerradas** em `encerradas` (`gid = 787273366`), sem sobreposição de códigos IBGE. O código duplicado de `Teodoro Sampaio (SP)` (`3553658` → `3554300`) foi corrigido e validado no `geobr` (`r fmt_int(res$auditoria_tz$n_codigos_corrigidos)` caso), e divergências de grafia (como `Baddy Bassitt` → `Bady Bassitt`) foram padronizadas pelo `geobr`.
+- **Exclusão integral das experiências encerradas (`r nrow(res$encerradas)` municípios):** todos os municípios da aba `encerradas` foram removidos **tanto do grupo tratado quanto do grupo de controle** em todas as especificações, com trava fatal anti-vazamento (`stop()`), impedindo contaminação dos controles e violação do pressuposto de tratamento absorvente do estimador de Callaway & Sant'Anna.
+- **Bolsa Família (`2013–2025`):** das `r fmt_int(res$auditoria_bf_1325$n_linhas_brutas)` linhas brutas do Parquet, foram removidas `r fmt_int(res$auditoria_bf_1325$n_sem_muni)` linhas sem código municipal (`code_muni = NA` em MT), `r fmt_int(res$auditoria_bf_1325$n_fora_anos)` linhas fora da janela (`2026`, ano incompleto com 4 meses) e **`r fmt_int(res$auditoria_bf_1325$n_retro_auxilio)` linhas retroativas** de `auxilio_brasil` com competência anterior a `2021-11`, restando zero duplicatas na chave `(code_muni, ano, mes)`. Exigindo painel balanceado de `12` meses/ano em todos os `13` anos (sem imputar ausência como zero), saem `r length(res$auditoria_bf_1325$munis_incompletos)` municípios emancipados em 2013 (`r paste(res$auditoria_bf_1325$munis_incompletos, collapse = ", ")`), entre os quais **`Pescaria Brava (SC, 4212650)`**, da coorte `2025` — razão pela qual o painel principal `2013–2025` retém **`r princ_resumo$n_tratados`** tratados (enquanto o subpainel de robustez `2020–2025` retém **`r res$modelos$subpainel_2020_2025$tabs$resumo$n_tratados`**).
+- **PIB per capita e IFGF Firjan (`2017–2019`):** `r fmt_int(res$auditoria_covs_1719$n_pib_nao_pos)` observações não positivas em `pib_pc` e `r fmt_int(res$auditoria_covs_1719$n_firjan_na)` células `NA` na Firjan na janela base foram preservadas como `NA` (nunca convertidas em zero).
+
+### 2.1 Funil de construção do painel principal (`2013–2025`, coortes `2021–2025`)
+
+```{r tab-funil}
+knitr::kable(
+  res$funil_principal |>
+    dplyr::mutate(
+      n_municipios = fmt_int(n_municipios),
+      n_tratados = fmt_int(n_tratados)
+    ),
+  col.names = c("Etapa de construção da amostra", "Municípios", "Tratados (2021–2025)"),
+  align = c("l", "r", "r")
+)
+```
+
+### 2.2 Distribuição das coortes tratadas (`2021–2025`)
+
+```{r tab-coortes}
+knitr::kable(
+  res$coortes_principal |>
+    dplyr::mutate(
+      participacao_pct = fmt_num(100 * n_municipios / sum(n_municipios), 1),
+      n_municipios = fmt_int(n_municipios)
+    ) |>
+    dplyr::select(g_trat, n_municipios, participacao_pct, anos_pre, anos_pos),
+  col.names = c("Coorte (Ano início)", "Municípios tratados", "Participação (%)", "Anos pré", "Anos pós"),
+  align = c("r", "r", "r", "r", "r")
+)
+```
+
+### 2.3 Experiências encerradas excluídas da análise (aba `encerradas`, `gid = 787273366`)
+
+```{r tab-encerradas}
+knitr::kable(
+  res$encerradas |>
+    dplyr::select(code_muni, name_muni, abbrev_state, ano_inicio, ano_fim),
+  col.names = c("Código IBGE", "Município (geobr)", "UF", "Ano início", "Ano fim"),
+  align = c("r", "l", "c", "r", "r")
+)
+```
+
+---
+
+## 3. Seleção na adoção e equilíbrio pós-matching (CEM × PSM × Bruto)
+
+Antes do matching, há forte seleção positiva na adoção da Tarifa Zero: os `r res$cem$balanceamento$n_trat_total` municípios tratados apresentam PIB per capita muito mais alto (`SMD = ` `r fmt_num(res$cem$balanceamento$tabela$smd_bruto[1], 3)`) e autonomia fiscal substancialmente superior (`SMD = ` `r fmt_num(res$cem$balanceamento$tabela$smd_bruto[2], 3)`), com indicador de investimento mais baixo (`SMD = ` `r fmt_num(res$cem$balanceamento$tabela$smd_bruto[3], 3)`).
+
+O **CEM em quintis (`q5`)** retém **`r res$cem$balanceamento$n_trat_retidos`/`r res$cem$balanceamento$n_trat_total` (100,0%)** dos municípios tratados e **`r fmt_int(res$cem$balanceamento$n_ctrl_retidos)`** controles em **`r res$cem$n_estratos_pareados`** estratos pareados (tamanho efetivo de amostra **ESS = `r fmt_num(res$cem$balanceamento$ess_ctrl, 1)`** controles), reduzindo o desequilíbrio multivariado $L_1$ na grade fixa de **`r fmt_num(res$cem$balanceamento$l1_bruto, 4)`** para **`r fmt_num(res$cem$balanceamento$l1_ajustado, 4)`** e levando todas as SMDs para `|SMD| <= ` `r fmt_num(cem_max_smd, 3)` com razões de variância entre `r fmt_num(cem_min_vr, 3)` e `r fmt_num(cem_max_vr, 3)`. O **PSM (logit 1:1, caliper 0,2)** também equilibra as médias marginais (`|SMD| <= ` `r fmt_num(psm_max_smd, 3)`), porém com menor tamanho efetivo (**ESS = `r fmt_num(res$psm$balanceamento$ess_ctrl, 1)`**) e maior desequilíbrio multivariado (`L1 = ` `r fmt_num(res$psm$balanceamento$l1_ajustado, 4)`).
+
+### 3.1 Tabela de equilíbrio de covariáveis (média `2017–2019`)
+
+```{r tab-balanceamento}
+rotulos_cov <- c(
+  log_pib_pc = "Log(PIB per capita)",
+  autonomia = "IFGF Autonomia",
+  investimento = "IFGF Investimento"
+)
+
+tab_bal <- dplyr::bind_rows(
+  res$cem$balanceamento$tabela,
+  res$psm$balanceamento$tabela
+) |>
+  dplyr::mutate(
+    variavel = unname(rotulos_cov[variavel]),
+    smd_bruto = fmt_num(smd_bruto, 3),
+    smd_ajustado = fmt_num(smd_ajustado, 3),
+    razao_var_bruta = fmt_num(razao_var_bruta, 3),
+    razao_var_ajustada = fmt_num(razao_var_ajustada, 3),
+    equilibrado_01 = ifelse(equilibrado_01, "Sim", "Não")
+  )
+
+knitr::kable(
+  tab_bal,
+  col.names = c(
+    "Método",
+    "Covariável (2017–2019)",
+    "SMD Bruto",
+    "SMD Ajustado",
+    "Razão Var. Bruta",
+    "Razão Var. Ajustada",
+    "|SMD| < 0,10"
+  ),
+  align = c("l", "l", "r", "r", "r", "r", "c")
+)
+```
+
+```{r fig-love-plot, fig.height = 4.2}
+plotar_love_plot(res$cem$balanceamento$tabela, res$psm$balanceamento$tabela)
+```
+
+### 3.2 Diagnóstico de desequilíbrio residual pós-CEM (porte, região e nível pré-tratamento)
+
+Mesmo após balancear quase exatamente PIB per capita, autonomia e investimento via CEM, permanecem diferenças estruturais relevantes em dimensões **não** incluídas no pareamento — sobretudo **porte populacional** e **concentração regional no Sudeste/Sul**, que são determinantes importantes da dinâmica do Bolsa Família ao longo de `2013–2025`:
+
+```{r tab-diag-residual}
+tab_res <- res$diag_residual_cem |>
+  dplyr::mutate(
+    grupo = ifelse(tratado == 1L, "Tratados (TZ 2021–2025)", "Controles ponderados (CEM q5)"),
+    n = fmt_int(n),
+    pop_mediana = fmt_int(round(pop_mediana)),
+    log_pop_media_pond = fmt_num(log_pop_media_pond, 3),
+    fam_mediana_1719 = fmt_int(round(fam_mediana_1719)),
+    log_fam_media_pond = fmt_num(log_fam_media_pond, 3),
+    pct_se_sul_pond = fmt_pct(pct_se_sul_pond, 1)
+  ) |>
+  dplyr::select(
+    grupo, n, pop_mediana, log_pop_media_pond,
+    fam_mediana_1719, log_fam_media_pond, pct_se_sul_pond
+  )
+
+knitr::kable(
+  tab_res,
+  col.names = c(
+    "Grupo (amostra CEM q5)",
+    "N Municípios",
+    "Pop. mediana (2017–2019)",
+    "Média pond. log(pop.)",
+    "Famílias PBF mediana (2017–2019)",
+    "Média pond. log(famílias)",
+    "% Sudeste/Sul (pond.)"
+  ),
+  align = c("l", "r", "r", "r", "r", "r", "r")
+)
+```
+
+---
+
+## 4. Event Study e validação das tendências paralelas
+
+A especificação principal utiliza `base_period = "universal"`, fixando `e = -1` (ano imediatamente anterior à adoção) como referência para todos os períodos pré-tratamento (`e = -12` a `e = -2`, com faixa comum balanceada das 5 coortes em `e = -8` a `-2`) e pós-tratamento (`e = 0` a `e = +4`), com bandas de confiança simultâneas de 95% por *multiplier bootstrap* clusterizado por município (`r params$biters` iterações).
+
+### 4.1 Event Study principal — `log(média mensal anual de qtd_familias)`
+
+```{r fig-event-study-principal}
+p_wald_princ <- res$modelos$principal_log_familias$est$p_pretrend_wald
+plotar_event_study(
+  res$modelos$principal_log_familias$tabs$dinamico,
+  titulo = "Event Study Principal — log(Famílias Beneficiárias do Bolsa Família)",
+  subtitulo = sprintf(
+    "CEM (quintis) + Callaway & Sant'Anna DR [nevertreated] | IC simultâneo 95%% (ref. e = -1) | Wald pré-tend.: p = %s\nFaixa sombreada (e = -12..-9) possui composição parcial de coortes; e = -8..-2 cobre todas as 5 coortes",
+    fmt_num(p_wald_princ, 4)
+  ),
+  eixo_y = "ATT(e) em log-pontos (qtd_familias)",
+  destacar_janela_comum = c(-8L, -1L)
+)
+```
+
+### 4.2 Event Study dos desfechos alternativos — Taxa por 1.000 hab. e Dezembro
+
+```{r fig-event-study-alt, fig.width = 10.5, fig.height = 4.8}
+p_taxa <- plotar_event_study(
+  res$modelos$taxa_familias_mil_hab$tabs$dinamico,
+  titulo = "Taxa de Famílias / 1.000 hab. (pop. 2017–2019)",
+  subtitulo = sprintf("Wald pré-tendências p = %s", fmt_num(res$modelos$taxa_familias_mil_hab$est$p_pretrend_wald, 4)),
+  eixo_y = "ATT(e) em famílias / 1.000 hab.",
+  destacar_janela_comum = c(-8L, -1L)
+)
+p_dez <- plotar_event_study(
+  res$modelos$log_familias_dez$tabs$dinamico,
+  titulo = "log(Famílias em Dezembro)",
+  subtitulo = sprintf("Wald pré-tendências p = %s", fmt_num(res$modelos$log_familias_dez$est$p_pretrend_wald, 4)),
+  eixo_y = "ATT(e) em log-pontos",
+  destacar_janela_comum = c(-8L, -1L)
+)
+p_taxa + p_dez + patchwork::plot_layout(guides = "collect") &
+  ggplot2::theme(legend.position = "bottom")
+```
+
+### 4.3 Tabela completa de coeficientes do Event Study (`e = -12` a `+4`, Principal e Desfechos Alternativos)
+
+```{r tab-event-study}
+rot_desf <- c(
+  log_familias = "log(Famílias média anual)",
+  taxa_familias_mil_hab = "Taxa / 1.000 hab.",
+  log_familias_dez = "log(Famílias dezembro)"
+)
+
+tab_es <- res$tabelas$dinamico_principal |>
+  dplyr::mutate(
+    desfecho = unname(rot_desf[desfecho]),
+    att = fmt_num(att, 4),
+    ep = fmt_num(ep, 4),
+    ic_sim = ifelse(
+      is.na(ic_inf),
+      "Referência (e = -1)",
+      sprintf("[%s; %s]", fmt_num(ic_inf, 4), fmt_num(ic_sup, 4))
+    ),
+    sig_95 = ifelse(sig_95, "Sim", "Não")
+  ) |>
+  dplyr::select(desfecho, termo, att, ep, ic_sim, sig_95)
+
+knitr::kable(
+  tab_es,
+  col.names = c("Desfecho", "Evento (e = t − g)", "ATT(e)", "EP", "IC Simultâneo 95%", "Sig. 95%"),
+  align = c("l", "r", "r", "r", "c", "c")
+)
+```
+
+### 4.4 Diagnóstico fino das pré-tendências (violação de tendências paralelas)
+
+O Event Study expõe uma **violação sistemática da hipótese de tendências paralelas** antes da implementação da Tarifa Zero:
+
+1. **Rampa ascendente monotônica pré-tratamento:** em `log_familias`, os coeficientes pré-tratamento sobem monotonicamente de **`r fmt_num(princ_pre_e8, 4)`** em `e = -8` até **`r fmt_num(princ_pre_e2, 4)`** em `e = -2` e `0,0000` em `e = -1` (inclinação média pré-tratamento de aproximadamente **`+` `r fmt_num(inclinacao_pre, 3)` log-pontos/ano**, ou ~`+1,1%/ano`). Quatro leads (`r paste(sprintf("e = %d", princ_leads_sig$termo), collapse = ", ")`) excluem zero no intervalo de confiança simultâneo de 95%, e o teste conjunto de Wald sobre todos os pares pré-tratamento `(g, t < g - 1)` rejeita tendências paralelas em **todas as 18 especificações estimadas** (`p = ` `r fmt_num(p_wald_princ, 4)` no principal; `p = ` `r fmt_num(res$modelos$taxa_familias_mil_hab$est$p_pretrend_wald, 4)` em taxa por 1.000 hab.; `p = ` `r fmt_num(res$modelos$psm_nevertreated$est$p_pretrend_wald, 4)` no PSM).
+2. **Inspeção das células individuais `ATT(g, t)` pré-tratamento:** a tabela abaixo lista os 15 pares pré-tratamento com maior `|z|` no modelo principal. Observa-se que a divergência pré-tratamento é especialmente pronunciada na maior coorte do painel (**`g = 2023`**, `n = 53` municípios, com `z` entre `r fmt_num(max(pre_g2023$z), 2)` e `r fmt_num(min(pre_g2023$z), 2)` em todos os anos `2013–2021`), mas aparece com o mesmo sinal negativo crescente em `g = 2025` e `g = 2021` — confirmando tratar-se de uma tendência estrutural do conjunto tratado, e não de um outlier isolado.
+3. **Papel parcial de porte e região:** ao incluir **`+ log_pop + regiao`** na regressão DR sobre os pesos CEM (`cem_dr_pop_regiao`), os leads pré-tratamento caem quase pela metade (ex.: `e = -8` recua de `r fmt_num(princ_pre_e8, 4)` para `r fmt_num(res$modelos$cem_dr_pop_regiao$tabs$dinamico$att[res$modelos$cem_dr_pop_regiao$tabs$dinamico$termo == -8L], 4)`, e nenhum lead individual permanece significativo no IC simultâneo de 95%), mas o padrão ascendente monotônico e a rejeição no teste de Wald persistem (`p = ` `r fmt_num(res$modelos$cem_dr_pop_regiao$est$p_pretrend_wald, 4)`).
+4. **Inclinação pós-tratamento mais acentuada, porém confundida com a pré-tendência:** após `e = -1`, os coeficientes sobem de **`+` `r fmt_num(princ_pos_e0, 4)`** em `e = 0` para **`+` `r fmt_num(princ_pos_e4, 4)`** em `e = +4` (inclinação de ~`+` `r fmt_num(inclinacao_pos, 3)` log-pontos/ano), refletindo tanto a continuação da trajetória diferencial pré-existente quanto o período coincidente da expansão nacional do Auxílio Brasil / Novo Bolsa Família (`2022–2023`).
+
+```{r tab-pretrend-cells}
+tab_gt_pre <- res$modelos$principal_log_familias$est$pre_cells |>
+  dplyr::slice_head(n = 15L) |>
+  dplyr::mutate(
+    att = fmt_num(att, 4),
+    ep = fmt_num(ep, 4),
+    z = fmt_num(z, 2)
+  )
+
+knitr::kable(
+  tab_gt_pre,
+  col.names = c("Coorte (g)", "Ano (t)", "Evento (e)", "ATT(g, t)", "EP", "Estatística z"),
+  align = c("r", "r", "r", "r", "r", "r")
+)
+```
+
+### 4.5 Event Study comparativo — CEM vs. PSM vs. Sem Matching (`e = -8` a `+4`)
+
+```{r fig-comp-es}
+plotar_comparacao_event_studies(
+  res$tabelas$dinamico_comparativo,
+  janela = c(-8L, 4L)
+)
+```
+
+---
+
+## 5. Resultados principais e heterogeneidade
+
+### 5.1 Tabela principal de resultados (`CEM q5` + Doubly Robust `nevertreated`)
+
+As estimativas abaixo resumem o ATT agregado e a janela `e = -5` a `+4` do Event Study para o desfecho principal e os dois desfechos alternativos. Diante da violação de tendências paralelas documentada na Seção 4, os coeficientes positivos abaixo representam **diferenças associadas após pareamento fiscal/econômico** e **não devem ser lidos isoladamente como efeito causal não viesado da Tarifa Zero**.
+
+```{r tab-principal-modelsummary, out.width = "100%"}
+modelos_princ_ms <- list(
+  "(1) log(Famílias Média)" = criar_modelo_modelsummary(
+    res$modelos$principal_log_familias,
+    matching_rotulo = "CEM (q5)",
+    controle_rotulo = "nevertreated",
+    incluir_event_study = TRUE,
+    janela_event_study = c(-5L, 4L)
+  ),
+  "(2) Taxa / 1.000 hab." = criar_modelo_modelsummary(
+    res$modelos$taxa_familias_mil_hab,
+    matching_rotulo = "CEM (q5)",
+    controle_rotulo = "nevertreated",
+    incluir_event_study = TRUE,
+    janela_event_study = c(-5L, 4L)
+  ),
+  "(3) log(Famílias Dez.)" = criar_modelo_modelsummary(
+    res$modelos$log_familias_dez,
+    matching_rotulo = "CEM (q5)",
+    controle_rotulo = "nevertreated",
+    incluir_event_study = TRUE,
+    janela_event_study = c(-5L, 4L)
+  )
+)
+
+dir_tex <- "tabelas_latex"
+dir_fig <- file.path("bolsa_familia_cem_did_files", "figure-gfm")
+
+arq_princ <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = modelos_princ_ms,
+  caminho_tex = file.path(dir_tex, "tab_principal_bolsa_familia_did.tex"),
+  caminho_png = file.path(dir_fig, "tab_principal_bolsa_familia_did.png"),
+  titulo = "Tabela 1: Estimação CEM + Callaway & Sant'Anna para Famílias Beneficiárias do Bolsa Família (2013–2025)",
+  notas = c(
+    "EP em parênteses (bootstrap clusterizado por município, 1.000 rep.); asteriscos refletem p-valor pontual.",
+    "Colchetes: IC 95% (bandas simultâneas nos termos e = -5..+4, ref. e = -1). Wald rejeita tendências paralelas (p < 0,01)."
+  )
+)
+
+knitr::include_graphics(arq_princ$png)
+```
+
+*Versão LaTeX (`booktabs`) para artigo:* [`tabelas_latex/tab_principal_bolsa_familia_did.tex`](tabelas_latex/tab_principal_bolsa_familia_did.tex).
+
+### 5.2 Heterogeneidade por coorte de adoção (`g = 2021–2025`) e por ano-calendário (`t = 2021–2025`)
+
+```{r fig-heterogeneidade, fig.width = 10, fig.height = 4.4}
+plotar_heterogeneidade_coorte_calendario(
+  res$tabelas$coorte_principal,
+  res$tabelas$calendario_principal
+)
+```
+
+```{r tab-coorte-cal}
+tab_coorte <- res$tabelas$coorte_principal |>
+  dplyr::left_join(res$coortes_principal, by = c("termo" = "g_trat")) |>
+  dplyr::transmute(
+    agregacao = "Por coorte (g)",
+    periodo = as.character(termo),
+    n_trat_grupo = fmt_int(n_municipios),
+    att = fmt_num(att, 4),
+    ep = fmt_num(ep, 4),
+    ic_sim = sprintf("[%s; %s]", fmt_num(ic_inf, 4), fmt_num(ic_sup, 4)),
+    sig_95 = ifelse(sig_95, "Sim", "Não")
+  )
+
+tab_cal <- res$tabelas$calendario_principal |>
+  dplyr::transmute(
+    agregacao = "Por ano-calendário (t)",
+    periodo = as.character(termo),
+    n_trat_grupo = "—",
+    att = fmt_num(att, 4),
+    ep = fmt_num(ep, 4),
+    ic_sim = sprintf("[%s; %s]", fmt_num(ic_inf, 4), fmt_num(ic_sup, 4)),
+    sig_95 = ifelse(sig_95, "Sim", "Não")
+  )
+
+knitr::kable(
+  dplyr::bind_rows(tab_coorte, tab_cal),
+  col.names = c("Agregação", "Coorte / Ano", "N Trat.", "ATT (log)", "EP", "IC Simultâneo 95%", "Sig. 95%"),
+  align = c("l", "r", "r", "r", "r", "c", "c")
+)
+```
+
+A decomposição revela dois padrões importantes:
+
+1. **Concentração na coorte `2021`:** no IC simultâneo de 95%, apenas a coorte **`2021`** (`n = 22`, maior horizonte pós-tratamento e exposta integralmente à transição Bolsa Família → Auxílio Brasil → Novo Bolsa Família) é estatisticamente diferente de zero (`+` `r fmt_num(res$tabelas$coorte_principal$att[res$tabelas$coorte_principal$termo == 2021L], 4)` log-pontos); todas as demais coortes (`2022` a `2025`) incluem zero no IC simultâneo e decrescem monotonicamente até `+` `r fmt_num(res$tabelas$coorte_principal$att[res$tabelas$coorte_principal$termo == 2025L], 4)` em `2025`.
+2. **Salto por ano-calendário em `2022–2023`:** em `2021` (antes da expansão massiva do Auxílio Brasil), o ATT calendário é praticamente nulo (`+` `r fmt_num(res$tabelas$calendario_principal$att[res$tabelas$calendario_principal$termo == 2021L], 4)`), saltando para `+` `r fmt_num(res$tabelas$calendario_principal$att[res$tabelas$calendario_principal$termo == 2022L], 4)` em `2022` e `+` `r fmt_num(res$tabelas$calendario_principal$att[res$tabelas$calendario_principal$termo == 2023L], 4)` em `2023` — exatamente quando o programa federal expandiu fortemente a cobertura em municípios urbanos do Sudeste/Sul.
+
+---
+
+## 6. Bateria de robustez — Tabelas comparativas (`modelsummary`, padrão de artigo)
+
+### 6.1 Painel A — Comparação de matching e grupo de controle (`log_familias`)
+
+```{r tab-robustez-a, out.width = "100%"}
+modelos_rob_a <- list(
+  "(1) CEM q5 + DR" = criar_modelo_modelsummary(res$modelos$principal_log_familias, "CEM (q5)", "nevertreated"),
+  "(2) CEM (NYT)" = criar_modelo_modelsummary(res$modelos$cem_notyettreated, "CEM (q5)", "notyettreated"),
+  "(3) CEM Puro" = criar_modelo_modelsummary(res$modelos$cem_puro, "CEM (q5)", "nevertreated", estimador_rotulo = "Reg. (~1)"),
+  "(4) CEM q4 + DR" = criar_modelo_modelsummary(res$modelos$cem_q4, "CEM (q4)", "nevertreated"),
+  "(5) PSM + DR" = criar_modelo_modelsummary(res$modelos$psm_nevertreated, "PSM (1:1)", "nevertreated"),
+  "(6) PSM (NYT)" = criar_modelo_modelsummary(res$modelos$psm_notyettreated, "PSM (1:1)", "notyettreated"),
+  "(7) Sem Match" = criar_modelo_modelsummary(res$modelos$sem_matching_nevertreated, "Nenhum", "nevertreated")
+)
+
+arq_rob_a <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = modelos_rob_a,
+  caminho_tex = file.path(dir_tex, "tab_robustez_a_bolsa_familia_did.tex"),
+  caminho_png = file.path(dir_fig, "tab_robustez_a_bolsa_familia_did.png"),
+  titulo = "Tabela 2 (Painel A): Robustez por Método de Matching e Grupo de Controle — log(Famílias)",
+  notas = "Desfecho: log(média mensal anual de qtd_familias) em 2013–2025. EP via bootstrap clusterizado por município (1.000 rep.); IC 95% entre colchetes."
+)
+
+knitr::include_graphics(arq_rob_a$png)
+```
+
+*Versão LaTeX (`booktabs`) para artigo:* [`tabelas_latex/tab_robustez_a_bolsa_familia_did.tex`](tabelas_latex/tab_robustez_a_bolsa_familia_did.tex).
+
+### 6.2 Painel B — Sensibilidade de amostra, controles, antecipação, baseline e coortes (`log_familias`)
+
+```{r tab-robustez-b, out.width = "100%"}
+modelos_rob_b <- list(
+  "(1) Sem coorte 2026" = criar_modelo_modelsummary(res$modelos$sem_coorte_2026, "CEM (q5)", "nevertreated"),
+  "(2) Só ônibus urb." = criar_modelo_modelsummary(res$modelos$sem_atipicos, "CEM (q5)", "nevertreated"),
+  "(3) Antec. = 1 ano" = criar_modelo_modelsummary(res$modelos$antecipacao_1, "CEM (q5)", "nevertreated"),
+  "(4) +Pop e Região" = criar_modelo_modelsummary(res$modelos$cem_dr_pop_regiao, "CEM (q5)", "nevertreated", estimador_rotulo = "DR (5 covs)"),
+  "(5) Base 2013–19" = criar_modelo_modelsummary(res$modelos$baseline_2013_2019, "CEM (q5)", "nevertreated"),
+  "(6) Painel 2020–25" = criar_modelo_modelsummary(res$modelos$subpainel_2020_2025, "CEM (q5)", "nevertreated"),
+  "(7) Coortes 17–25" = criar_modelo_modelsummary(
+    res$modelos$coortes_2017_2025, "CEM (q5)", "nevertreated",
+    estimador_rotulo = sprintf("%s (3 covs)", toupper(res$est_method_1725))
+  ),
+  "(8) Coortes 14–25" = criar_modelo_modelsummary(
+    res$modelos$coortes_2014_2025, "CEM (q4)", "nevertreated",
+    estimador_rotulo = sprintf("%s (3 covs)", toupper(res$est_method_1425))
+  )
+)
+
+arq_rob_b <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = modelos_rob_b,
+  caminho_tex = file.path(dir_tex, "tab_robustez_b_bolsa_familia_did.tex"),
+  caminho_png = file.path(dir_fig, "tab_robustez_b_bolsa_familia_did.png"),
+  titulo = "Tabela 3 (Painel B): Robustez de Amostra, Controles Adicionais, Antecipação e Coortes — log(Famílias)",
+  notas = "Desfecho: log(média mensal anual de qtd_familias). Colunas (7) e (8) utilizam estimador de regressão de desfecho (REG) devido a coortes com <= 5 municípios em 2014–2020."
+)
+
+knitr::include_graphics(arq_rob_b$png)
+```
+
+*Versão LaTeX (`booktabs`) para artigo:* [`tabelas_latex/tab_robustez_b_bolsa_familia_did.tex`](tabelas_latex/tab_robustez_b_bolsa_familia_did.tex).
+
+Em todas as `r nrow(res$tabelas$resumo_geral)` especificações avaliadas, o ATT simples de `log_familias` situa-se em uma faixa estreita (`+` `r fmt_num(min_att_log, 4)` a `+` `r fmt_num(max_att_log, 4)` log-pontos), mas **em 100% delas o teste conjunto de Wald rejeita tendências paralelas (`p <= ` `r fmt_num(max_wald_geral, 4)`)**, demonstrando que a instabilidade identificadora não decorre da escolha de grupo de controle, do método de pareamento, da coorte `2026`, de modais atípicos ou da janela do baseline — e sim de uma diferença estrutural na trajetória pré-tratamento do Bolsa Família entre municípios que adotaram Tarifa Zero e os demais municípios.
+
+---
+
+## 7. Limitações, interpretação cautelosa e como reproduzir
+
+### 7.1 Fatos verificados vs. hipóteses interpretativas
+
+- **Fatos verificados nos dados:**
+  1. O CEM em quintis sobre `log_pib_pc`, `autonomia` e `investimento` (`2017–2019`) equilibra com precisão as três covariáveis (`L1 = ` `r fmt_num(res$cem$balanceamento$l1_ajustado, 4)`, `|SMD| <= ` `r fmt_num(cem_max_smd, 3)`, `r res$cem$balanceamento$n_trat_retidos`/`r res$cem$balanceamento$n_trat_total` tratados), mas deixa desequilíbrio residual relevante em porte populacional e concentração no Sudeste/Sul (`r fmt_pct(pct_se_sul_trat, 1)` vs. `r fmt_pct(pct_se_sul_ctrl, 1)` ponderado).
+  2. O Event Study mostra uma pré-tendência ascendente monotônica em `log_familias` antes da adoção da Tarifa Zero (`e = -8` a `-1`, ~`+` `r fmt_pct((exp(inclinacao_pre) - 1) * 100, 1)`/ano) e rejeição sistemática de tendências paralelas no teste de Wald (`p = ` `r fmt_num(p_wald_princ, 4)` no principal e `p <= ` `r fmt_num(max_wald_geral, 4)` em toda a bateria de robustez).
+  3. O crescimento pós-tratamento concentra-se estatisticamente na coorte `2021` e no biênio `2022–2023`, coincidindo com a transição institucional nacional para o Auxílio Brasil / Novo Bolsa Família.
+- **Hipóteses (não comprovadas causalmente neste DiD):**
+  1. É plausível que municípios urbanos mais dinâmicos do Sudeste/Sul — que partiam de cobertura relativa menor do Bolsa Família em 2013 e apresentavam crescimento populacional mais rápido — tenham passado por maior expansão relativa no Cadastro Único / Bolsa Família ao longo de toda a década e especialmente na flexibilização de critérios em `2022–2023`, gerando tanto a rampa pré-tratamento quanto parte ou a totalidade do salto pós-2021.
+  2. Não se descarta um eventual efeito residual positivo (por exemplo, via facilitação de acesso físico ao CRAS/Cadastro Único com o transporte gratuito), mas o desenho CEM + DiD **não consegue separar esse canal** da pré-tendência preexistente.
+- **Diálogo com o Controle Sintético (PR #29):** essa conclusão converge diretamente com o estudo complementar por Controle Sintético Aumentado (`multisynth`, PR #29), que ajusta explicitamente a trajetória pré-tratamento do desfecho (`pré-RMSPE ≈ 0`) e encontra efeito menor e estatisticamente indistinguível de zero (`+0,0383`, `EP = 0,0275`, `p = 0,164`; placebo no espaço `p = 0,510`).
+- **Outras limitações estruturais:**
+  - `Ano_inicio` na planilha *TZ no Brasil* tem resolução anual (não mensal), diluindo eventuais efeitos no ano `e = 0` conforme o mês de início da política.
+  - A variável `qtd_familias` contabiliza titulares/famílias com pagamento na competência, não total de pessoas atendidas nem renda per capita domiciliar.
+
+### 7.2 Como reproduzir
+
+A partir da raiz do repositório (sem credenciais Google nem arquivos de dados locais):
+
+```bash
+# 1. Suíte de testes unitários e de identificação sintética offline
+Rscript -e "testthat::test_file('analises/tests/test_bolsa_familia_cem_did.R', stop_on_failure = TRUE)"
+
+# 2. Execução ponta a ponta em sessão limpa (baixa dados em tempdir())
+Rscript analises/bolsa_familia_cem_did.R
+
+# 3. Renderização do relatório e exportação das tabelas PNG/LaTeX
+Rscript -e "rmarkdown::render('analises/bolsa_familia_cem_did.Rmd', output_format = 'github_document')"
+```

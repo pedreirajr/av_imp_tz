@@ -1,0 +1,27 @@
+\begin{table}
+\centering
+\caption{\label{tab:tab-robustez-b}Tabela 3 (Painel B): Robustez de Amostra, Controles Adicionais, Antecipação e Coortes — log(Famílias)}
+\centering
+\begin{tabular}[t]{lcccccccc}
+\toprule
+  & (1) Sem coorte 2026 & (2) Só ônibus urb. & (3) Antec. = 1 ano & (4) +Pop e Região & (5) Base 2013–19 & (6) Painel 2020–25 & (7) Coortes 17–25 & (8) Coortes 14–25\\
+\midrule
+ATT Simples & 0.0565*** & 0.0566*** & 0.0766*** & 0.0508*** & 0.0562*** & 0.0558*** & 0.0489*** & 0.0675***\\
+ & (0.0137) & (0.0133) & (0.0181) & (0.0137) & (0.0144) & (0.0137) & (0.0147) & (0.0180)\\
+ & {}[0.0296; 0.0833] & {}[0.0305; 0.0827] & {}[0.0411; 0.1121] & {}[0.0239; 0.0777] & {}[0.0281; 0.0844] & {}[0.0289; 0.0827] & {}[0.0200; 0.0778] & {}[0.0322; 0.1029]\\
+ATT Dinâmico (Pós) & 0.0801*** & 0.0799*** & 0.0938*** & 0.0716*** & 0.0800*** & 0.0794*** & 0.0373 & 0.1050**\\
+ & (0.0175) & (0.0174) & (0.0225) & (0.0184) & (0.0174) & (0.0175) & (0.0325) & (0.0420)\\
+ & {}[0.0458; 0.1143] & {}[0.0458; 0.1139] & {}[0.0497; 0.1378] & {}[0.0355; 0.1078] & {}[0.0459; 0.1142] & {}[0.0452; 0.1137] & {}[-0.0263; 0.1010] & {}[0.0227; 0.1872]\\
+\midrule
+Matching & CEM (q5) & CEM (q5) & CEM (q5) & CEM (q5) & CEM (q5) & CEM (q5) & CEM (q5) & CEM (q4)\\
+Estimador DiD & DR (3 covs) & DR (3 covs) & DR (3 covs) & DR (5 covs) & DR (3 covs) & DR (3 covs) & REG (3 covs) & REG (3 covs)\\
+Grupo de controle & nevertreated & nevertreated & nevertreated & nevertreated & nevertreated & nevertreated & nevertreated & nevertreated\\
+p-valor Wald pré-tend. & 0.0000 & 0.0000 & 0.0000 & 0.0005 & 0.0000 & 0.0000 & 0.0000 & 0.0000\\
+N Municípios tratados & 165 & 163 & 165 & 165 & 165 & 166 & 189 & 200\\
+N Municípios controle & 2843 & 2837 & 2860 & 2860 & 2910 & 2863 & 2977 & 3471\\
+N Observações (muni×ano) & 39104 & 39000 & 39325 & 39325 & 39975 & 18174 & 41158 & 47723\\
+\bottomrule
+\multicolumn{9}{l}{\rule{0pt}{1em}* p $<$ 0.1, ** p $<$ 0.05, *** p $<$ 0.01}\\
+\multicolumn{9}{l}{\rule{0pt}{1em}Desfecho: log(média mensal anual de qtd_familias). Colunas (7) e (8) utilizam estimador de regressão de desfecho (REG) devido a coortes com <= 5 municípios em 2014–2020.}\\
+\end{tabular}
+\end{table}
