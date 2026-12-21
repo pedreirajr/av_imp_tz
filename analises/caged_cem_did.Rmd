@@ -1,0 +1,482 @@
+---
+title: "Impacto da Tarifa Zero na Movimentação do CAGED: CEM + Staggered DiD (Callaway & Sant'Anna)"
+output:
+  github_document:
+    toc: true
+    toc_depth: 3
+    html_preview: false
+params:
+  usar_cache: false
+  biters: 1000
+---
+
+<!-- caged_cem_did.md é gerado a partir de caged_cem_did.Rmd. Edite o arquivo .Rmd. -->
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 9,
+  fig.height = 5.2,
+  dpi = 150
+)
+
+caminho_script <- if (file.exists("caged_cem_did.R")) {
+  "caged_cem_did.R"
+} else {
+  file.path("analises", "caged_cem_did.R")
+}
+
+source(caminho_script, encoding = "UTF-8")
+
+fmt_num <- function(x, dig = 3) {
+  ifelse(
+    is.na(x),
+    "—",
+    formatC(x, digits = dig, format = "f", decimal.mark = ",", big.mark = ".")
+  )
+}
+
+fmt_int <- function(x) {
+  ifelse(
+    is.na(x),
+    "—",
+    formatC(as.integer(x), format = "d", big.mark = ".", decimal.mark = ",")
+  )
+}
+
+fmt_ic <- function(inf, sup, dig = 3) {
+  sprintf("[%s; %s]", fmt_num(inf, dig), fmt_num(sup, dig))
+}
+
+res <- rodar_analise_completa(
+  usar_cache = isTRUE(params$usar_cache),
+  biters = as.integer(params$biters)
+)
+```
+
+## 1. Objetivo, fontes e estratégia de identificação
+
+Este relatório avalia o efeito causal da adoção da política municipal de **Tarifa Zero universal** sobre a **movimentação anual de empregos formais (CAGED)**, combinando **Coarsened Exact Matching (CEM)** com o estimador de **Diferenças-em-Diferenças escalonado de Callaway & Sant'Anna (`did::att_gt`)** e análise de **Event Study** para verificação de tendências paralelas.
+
+### 1.1 Fontes oficiais utilizadas (extração em `r format(res$data_extracao, "%d/%m/%Y")`)
+
+Todas as bases são lidas diretamente de suas fontes oficiais em memória/`tempdir()`, sem versionar arquivos de dados no repositório:
+
+- **Movimentação formal (desfecho):** `caged_movimentacoes_mensais.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data)).
+- **Denominador de estoque celetista:** `rais_estoque_anual_municipio.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data)), utilizando `vinculos_ativos_clt` defasado em um ano (`t - 1`), conforme recomendação da revisão do PR #22 para alinhar escopo ao CAGED e mitigar omissões de declarações de servidores estatutários municipais.
+- **Riqueza municipal:** `pib_municipal_per_capita.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data)), via `log(pib_pc)`.
+- **Gestão fiscal municipal:** `firjan_dados_longo_completo.parquet` (release [`data`](https://github.com/pedreirajr/av_imp_tz/releases/tag/data)), indicadores `autonomia` e `investimento` (`tipo == "indice"`, escala `[0, 1]`).
+- **Cadastro de Tarifa Zero:** planilha pública *TZ no Brasil* (Daniel Santini, FAU-USP / Harvard Dataverse `doi:10.7910/DVN/QD2E2P`), abas `vigentes` (`gid = 1819998120`) e `encerradas`, lidas via `googlesheets4::gs4_deauth()`.
+- **Referência territorial:** união de `geobr::read_municipality(2022)` e `geobr::lookup_muni(2022)` (5.571 municípios oficiais, incluindo Fernando de Noronha `2605459` e Boa Esperança do Norte `5101837`).
+
+### 1.2 Decisões de desenho econométrico
+
+1. **Respeito à quebra metodológica do CAGED em 2020:** o painel principal cobre o **Novo CAGED (`2020–2025`, coortes `2021–2025`)** em frequência anual (condicionada à granularidade anual de `Ano_inicio` na planilha de Tarifa Zero, excluindo `2026` por ter apenas 7 meses no CAGED). O **Antigo CAGED (`2013–2019`, coortes `2014–2019`, baseline `2013`)** é estimado em painel separado como checagem histórica.
+2. **Desfechos padronizados:** para evitar que municípios de grande porte dominem o ATT e permitir interpretação comparável, o desfecho principal é a **taxa líquida de movimentação formal**:
+   $$\text{taxa\_saldo}_{i,t} = \frac{\text{saldo}_{i,t}}{\text{vinculos\_ativos\_clt}_{i,t-1}} \times 100$$
+   acompanhada da decomposição em **`taxa_admissoes`** e **`taxa_desligamentos`**, além de checagens com denominador fixo em `2019` e em escala logarítmica (`log(admissoes)`, `log(desligamentos)`).
+3. **Pré-processamento via CEM + estimador Doubly Robust (`did::att_gt`):** o CEM em quintis (`k = 5`) utiliza estritamente a média pré-tratamento `2017–2019` de **`log_pib_pc`**, **`autonomia`** e **`investimento`**. Os pesos ATT resultantes entram em `did::att_gt(..., weightsname = "peso_matching", xformla = ~ log_pib_pc + autonomia + investimento, est_method = "dr", control_group = "nevertreated", base_period = "universal", clustervars = "code_muni", bstrap = TRUE, cband = TRUE)`.
+
+---
+
+## 2. Auditoria das bases e funil da amostra
+
+Na auditoria da planilha *TZ no Brasil* (`r fmt_int(res$auditoria_tz$n_vigentes)` registros em `vigentes` e `r fmt_int(res$auditoria_tz$n_encerradas)` em `encerradas`):
+
+- **Correção de código IBGE duplicado (`r fmt_int(res$auditoria_tz$n_codigos_corrigidos)` caso):** `Teodoro Sampaio (SP)` (`Ano_inicio = 2025`) constava com o código `3553658` (que pertence a `Taquaral (SP)`, também de `2025`) e foi corrigido explicitamente para o código oficial `3554300` no `geobr`. A grafia `Baddy Bassitt` (`3504602`) foi padronizada para `Bady Bassitt` pelo `geobr`.
+- **Exclusão de políticas encerradas (`r nrow(res$encerradas)` municípios):** os municípios da aba `encerradas` foram removidos de tratados e controles para impedir contaminação do grupo de controle e violação do pressuposto de tratamento absorvente do Callaway & Sant'Anna.
+- **Quedas transitórias na RAIS CLT (`2019–2024`):** sob o critério do PR #22 (queda > 50% com retorno >= 75% no ano seguinte, base >= 100 vínculos), foram identificados `r nrow(res$quedas_rais$episodios)` episódios em `r length(res$quedas_rais$municipios_afetados)` municípios (nenhum entre os 166 tratados de `2021–2025`).
+
+### 2.1 Funil de construção do painel principal (`2020–2025`)
+
+```{r tab-funil}
+knitr::kable(
+  res$funil_principal |>
+    dplyr::mutate(
+      n_municipios = fmt_int(n_municipios),
+      n_tratados = fmt_int(n_tratados)
+    ),
+  col.names = c("Etapa de construção da amostra", "Municípios", "Tratados (2021–2025)"),
+  align = c("l", "r", "r")
+)
+```
+
+### 2.2 Distribuição das coortes tratadas (`2021–2025`)
+
+```{r tab-coortes}
+knitr::kable(
+  res$coortes_principal |>
+    dplyr::mutate(
+      participacao_pct = fmt_num(100 * n_municipios / sum(n_municipios), 1),
+      n_municipios = fmt_int(n_municipios)
+    ),
+  col.names = c("Coorte (Ano de início)", "Municípios tratados", "Participação (%)"),
+  align = c("r", "r", "r")
+)
+```
+
+### 2.3 Municípios excluídos por encerramento da política (aba `encerradas`)
+
+```{r tab-encerradas}
+knitr::kable(
+  res$encerradas |>
+    dplyr::select(code_muni, name_muni, abbrev_state, ano_inicio, ano_fim),
+  col.names = c("Código IBGE", "Município (geobr)", "UF", "Ano início", "Ano fim"),
+  align = c("r", "l", "c", "r", "r")
+)
+```
+
+---
+
+## 3. Seleção na adoção e equilíbrio pós-matching (CEM × PSM × Bruto)
+
+Antes do matching, há forte seleção positiva na adoção da Tarifa Zero: os municípios tratados apresentam PIB per capita muito mais alto (`SMD = ` `r fmt_num(res$cem$balanceamento$tabela$smd_bruto[1], 3)`) e autonomia fiscal substancialmente superior (`SMD = ` `r fmt_num(res$cem$balanceamento$tabela$smd_bruto[2], 3)`), além de indicador de investimento ligeiramente menor (`SMD = ` `r fmt_num(res$cem$balanceamento$tabela$smd_bruto[3], 3)`).
+
+O **CEM em quintis (`q5`)** retém **`r res$cem$balanceamento$n_trat_retidos`/`r res$cem$balanceamento$n_trat_total` (100,0%)** dos municípios tratados e **`r fmt_int(res$cem$balanceamento$n_ctrl_retidos)`** controles distribuídos em **`r res$cem$n_estratos_pareados`** estratos pareados (tamanho efetivo de amostra **ESS = `r fmt_num(res$cem$balanceamento$ess_ctrl, 1)`** controles), reduzindo o desequilíbrio multivariado $L_1$ na grade fixa de **`r fmt_num(res$cem$balanceamento$l1_bruto, 4)`** para **`r fmt_num(res$cem$balanceamento$l1_ajustado, 4)`** e levando todas as SMDs para abaixo de `0,02` com razões de variância próximas de `1,0`. O **PSM (logit 1:1, caliper 0,2)** também equilibra as médias marginais (`|SMD| <= 0,051`), mas com menor tamanho efetivo (`ESS = ` `r fmt_num(res$psm$balanceamento$ess_ctrl, 1)`), razões de variância mais afastadas de `1,0` e desequilíbrio multivariado maior (`L1 = ` `r fmt_num(res$psm$balanceamento$l1_ajustado, 4)`).
+
+### 3.1 Tabela de equilíbrio de covariáveis (média `2017–2019`)
+
+```{r tab-balanceamento}
+rotulos_cov <- c(
+  log_pib_pc = "Log(PIB per capita)",
+  autonomia = "IFGF Autonomia",
+  investimento = "IFGF Investimento"
+)
+
+tab_bal <- dplyr::bind_rows(
+  res$cem$balanceamento$tabela,
+  res$psm$balanceamento$tabela
+) |>
+  dplyr::mutate(
+    variavel = unname(rotulos_cov[variavel]),
+    smd_bruto = fmt_num(smd_bruto, 3),
+    smd_ajustado = fmt_num(smd_ajustado, 3),
+    razao_var_bruta = fmt_num(razao_var_bruta, 3),
+    razao_var_ajustada = fmt_num(razao_var_ajustada, 3),
+    equilibrado_01 = ifelse(equilibrado_01, "Sim", "Não")
+  )
+
+knitr::kable(
+  tab_bal,
+  col.names = c(
+    "Método",
+    "Covariável (2017–2019)",
+    "SMD Bruto",
+    "SMD Ajustado",
+    "Razão Var. Bruta",
+    "Razão Var. Ajustada",
+    "|SMD| < 0,10"
+  ),
+  align = c("l", "l", "r", "r", "r", "r", "c")
+)
+```
+
+```{r fig-love-plot, fig.height = 4.2}
+plotar_love_plot(res$cem$balanceamento$tabela, res$psm$balanceamento$tabela)
+```
+
+---
+
+## 4. Event Study e validação de tendências paralelas
+
+A especificação principal usa `base_period = "universal"`, fixando `e = -1` (ano imediatamente anterior à adoção) como referência para todos os períodos pré-tratamento (`e = -5` a `e = -2`) e pós-tratamento (`e = 0` a `e = +4`), com bandas de confiança simultâneas de 95% via bootstrap multiplicativo clusterizado por município (`r params$biters` iterações).
+
+### 4.1 Event Study principal — Taxa líquida (`taxa_saldo`)
+
+```{r fig-event-study-saldo}
+p_wald_princ <- res$modelos$principal_saldo$est$p_pretrend_wald
+plotar_event_study(
+  res$modelos$principal_saldo$tabs$dinamico,
+  titulo = "Event Study Principal — Taxa Líquida de Movimentação do CAGED",
+  subtitulo = sprintf(
+    "CEM (quintis) + Callaway & Sant'Anna DR [nevertreated] | IC simultâneo 95%% (ref. e = -1) | Wald pré-tendências: p = %s",
+    fmt_num(p_wald_princ, 4)
+  ),
+  eixo_y = "ATT(e) em p.p. sobre estoque CLT (t − 1)"
+)
+```
+
+### 4.2 Decomposição do Event Study — Admissões e Desligamentos
+
+```{r fig-event-study-decomp, fig.width = 10, fig.height = 4.6}
+p_adm <- plotar_event_study(
+  res$modelos$principal_admissoes$tabs$dinamico,
+  titulo = "Taxa de Admissões (p.p.)",
+  subtitulo = sprintf("Wald pré-tendências p = %s", fmt_num(res$modelos$principal_admissoes$est$p_pretrend_wald, 3)),
+  eixo_y = "ATT(e) em p.p."
+)
+p_desl <- plotar_event_study(
+  res$modelos$principal_desligamentos$tabs$dinamico,
+  titulo = "Taxa de Desligamentos (p.p.)",
+  subtitulo = sprintf("Wald pré-tendências p = %s", fmt_num(res$modelos$principal_desligamentos$est$p_pretrend_wald, 3)),
+  eixo_y = "ATT(e) em p.p."
+)
+p_adm + p_desl + patchwork::plot_layout(guides = "collect") &
+  ggplot2::theme(legend.position = "bottom")
+```
+
+### 4.3 Tabela completa de coeficientes do Event Study (Principal — CEM + DR `nevertreated`)
+
+```{r tab-event-study}
+rot_desf <- c(
+  taxa_saldo = "Taxa de saldo (p.p.)",
+  taxa_admissoes = "Taxa de admissões (p.p.)",
+  taxa_desligamentos = "Taxa de desligamentos (p.p.)"
+)
+
+tab_es <- res$tabelas$dinamico_principal |>
+  dplyr::mutate(
+    desfecho = unname(rot_desf[desfecho]),
+    att = fmt_num(att, 3),
+    ep = fmt_num(ep, 3),
+    ic_sim = ifelse(
+      is.na(ic_inf),
+      "Referência (e = -1)",
+      sprintf("[%s; %s]", fmt_num(ic_inf, 3), fmt_num(ic_sup, 3))
+    ),
+    sig_95 = ifelse(sig_95, "Sim", "Não")
+  ) |>
+  dplyr::select(desfecho, termo, att, ep, ic_sim, sig_95)
+
+knitr::kable(
+  tab_es,
+  col.names = c("Desfecho", "Evento (e = t − g)", "ATT(e)", "EP", "IC Simultâneo 95%", "Sig. 95%"),
+  align = c("l", "r", "r", "r", "c", "c")
+)
+```
+
+### 4.4 Diagnóstico fino das pré-tendências (por que o teste conjunto de Wald em `taxa_saldo` dá `p = ` `r fmt_num(p_wald_princ, 4)`)
+
+Embora **nenhum coeficiente agregado do Event Study (`e = -5` a `e = -2`) seja estatisticamente diferente de zero** no intervalo de confiança simultâneo de 95% para nenhum dos três desfechos — e o teste conjunto de Wald **não rejeite** pré-tendências em `taxa_admissoes` (`p = ` `r fmt_num(res$modelos$principal_admissoes$est$p_pretrend_wald, 3)`), `taxa_desligamentos` (`p = ` `r fmt_num(res$modelos$principal_desligamentos$est$p_pretrend_wald, 3)`), `log(admissoes)` (`p = ` `r fmt_num(res$modelos$log_admissoes$est$p_pretrend_wald, 3)`), `log(desligamentos)` (`p = ` `r fmt_num(res$modelos$log_desligamentos$est$p_pretrend_wald, 3)`), denominador fixo 2019 (`p = ` `r fmt_num(res$modelos$denom_fixo_2019$est$p_pretrend_wald, 3)`) e PSM (`p = ` `r fmt_num(res$modelos$psm_nevertreated$est$p_pretrend_wald, 3)`) —, em `taxa_saldo` o teste conjunto de Wald sobre todos os 10 pares pré-tratamento `(g, t < g - 1)` retorna `p = ` `r fmt_num(p_wald_princ, 4)`.
+
+Inspecionando os 10 pares individuais `ATT(g, t)` pré-tratamento de `taxa_saldo` (tabela abaixo), verifica-se que **9 de 10 células têm `|z| <= 1,63`**, e apenas uma única célula concentra o desvio (`g = 2024`, a menor coorte do painel com `16` municípios, em `t = 2021`, `e = -3`, `z = -2,43`). Portanto, os resultados de `taxa_saldo` exigem cautela adicional na leitura específica da coorte de `2024`, mas a validação de pré-tendências é consistente nos leads agregados, nos fluxos brutos de admissões/desligamentos, nas especificações em log e no denominador fixo.
+
+```{r tab-pretrend-cells}
+mp_p <- res$modelos$principal_saldo$est$mp
+tab_gt_pre <- tibble::tibble(
+  coorte_g = as.integer(mp_p$group),
+  ano_t = as.integer(mp_p$t),
+  evento_e = as.integer(mp_p$t - mp_p$group),
+  att = as.numeric(mp_p$att),
+  ep = as.numeric(mp_p$se),
+  z = as.numeric(mp_p$att / mp_p$se)
+) |>
+  dplyr::filter(evento_e < -1L) |>
+  dplyr::arrange(dplyr::desc(abs(z))) |>
+  dplyr::mutate(
+    att = fmt_num(att, 3),
+    ep = fmt_num(ep, 3),
+    z = fmt_num(z, 2)
+  )
+
+knitr::kable(
+  tab_gt_pre,
+  col.names = c("Coorte (g)", "Ano (t)", "Evento (e)", "ATT(g, t)", "EP", "Estatística z"),
+  align = c("r", "r", "r", "r", "r", "r")
+)
+```
+
+---
+
+## 5. Resultados principais — Tabelas de coeficientes (`modelsummary`, padrão de artigo)
+
+### 5.1 Tabela principal de resultados (`CEM q5` + Doubly Robust `nevertreated`)
+
+```{r tab-principal-modelsummary, out.width = "100%"}
+modelos_princ_ms <- list(
+  "(1) Taxa de Saldo (p.p.)" = criar_modelo_modelsummary(
+    res$modelos$principal_saldo,
+    matching_rotulo = "CEM (q5)",
+    controle_rotulo = "nevertreated",
+    incluir_event_study = TRUE
+  ),
+  "(2) Taxa de Admissões (p.p.)" = criar_modelo_modelsummary(
+    res$modelos$principal_admissoes,
+    matching_rotulo = "CEM (q5)",
+    controle_rotulo = "nevertreated",
+    incluir_event_study = TRUE
+  ),
+  "(3) Taxa de Desligamentos (p.p.)" = criar_modelo_modelsummary(
+    res$modelos$principal_desligamentos,
+    matching_rotulo = "CEM (q5)",
+    controle_rotulo = "nevertreated",
+    incluir_event_study = TRUE
+  )
+)
+
+dir_tex <- "tabelas_latex"
+dir_fig <- file.path("caged_cem_did_files", "figure-gfm")
+
+arq_princ <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = modelos_princ_ms,
+  caminho_tex = file.path(dir_tex, "tab_principal_artigo.tex"),
+  caminho_png = file.path(dir_fig, "tab_principal_artigo.png"),
+  titulo = "Tabela 1: Impacto da Tarifa Zero na Movimentação Formal do CAGED (2020–2025)",
+  notas = paste(
+    "Erros-padrão em parênteses via bootstrap multiplicativo clusterizado por município (1.000 iterações).",
+    "IC 95% entre colchetes (simultâneos para os termos de Event Study, ref. e = -1)."
+  )
+)
+
+knitr::include_graphics(arq_princ$png)
+```
+
+*Versão LaTeX (`booktabs`) para artigo:* [`tabelas_latex/tab_principal_artigo.tex`](tabelas_latex/tab_principal_artigo.tex).
+
+### 5.2 Heterogeneidade por coorte de adoção (`g = 2021–2025`) e por ano-calendário (`taxa_saldo`)
+
+```{r tab-coorte-cal}
+tab_coorte <- res$tabelas$coorte_principal |>
+  dplyr::left_join(res$coortes_principal, by = c("termo" = "g_trat")) |>
+  dplyr::transmute(
+    agregacao = "Por coorte (g)",
+    periodo = as.character(termo),
+    n_trat_grupo = fmt_int(n_municipios),
+    att = fmt_num(att, 3),
+    ep = fmt_num(ep, 3),
+    ic_sim = sprintf("[%s; %s]", fmt_num(ic_inf, 3), fmt_num(ic_sup, 3)),
+    sig_95 = ifelse(sig_95, "Sim", "Não")
+  )
+
+tab_cal <- res$tabelas$calendario_principal |>
+  dplyr::transmute(
+    agregacao = "Por ano-calendário (t)",
+    periodo = as.character(termo),
+    n_trat_grupo = "—",
+    att = fmt_num(att, 3),
+    ep = fmt_num(ep, 3),
+    ic_sim = sprintf("[%s; %s]", fmt_num(ic_inf, 3), fmt_num(ic_sup, 3)),
+    sig_95 = ifelse(sig_95, "Sim", "Não")
+  )
+
+knitr::kable(
+  dplyr::bind_rows(tab_coorte, tab_cal),
+  col.names = c("Agregação", "Coorte / Ano", "N Trat.", "ATT (p.p.)", "EP", "IC Simultâneo 95%", "Sig. 95%"),
+  align = c("l", "r", "r", "r", "r", "c", "c")
+)
+```
+
+---
+
+## 6. Bateria de robustez — Tabelas comparativas (`modelsummary`, padrão de artigo)
+
+As tabelas abaixo, exportadas em LaTeX (`booktabs`) e renderizadas como imagens via `modelsummary`, comparam lado a lado todas as especificações estimadas: no **Painel A**, variações do método de pareamento e grupo de controle sobre `taxa_saldo` (Principal `CEM + DR`, `notyettreated`, CEM puro, **PSM** e **sem matching**); no **Painel B**, variações de desfecho (denominador fixo 2019 e logs), filtros de amostra (sem Teresina/Santa Clara d'Oeste, sem coorte 2026 e sem quedas transitórias da RAIS CLT) e o painel histórico separado do **Antigo CAGED (`2013–2019`)**.
+
+### 6.1 Painel A — Comparação de matching e grupo de controle (`taxa_saldo`)
+
+```{r tab-robustez-ms-a, out.width = "100%"}
+modelos_rob_a <- list(
+  "(1) CEM + DR" = criar_modelo_modelsummary(res$modelos$principal_saldo, "CEM (q5)", "nevertreated"),
+  "(2) CEM (NYT)" = criar_modelo_modelsummary(res$modelos$cem_notyettreated, "CEM (q5)", "notyettreated"),
+  "(3) CEM Puro" = criar_modelo_modelsummary(res$modelos$cem_puro, "CEM (q5)", "nevertreated", estimador_rotulo = "Reg. (~1)"),
+  "(4) PSM + DR" = criar_modelo_modelsummary(res$modelos$psm_nevertreated, "PSM (1:1)", "nevertreated"),
+  "(5) PSM (NYT)" = criar_modelo_modelsummary(res$modelos$psm_notyettreated, "PSM (1:1)", "notyettreated"),
+  "(6) Sem Match" = criar_modelo_modelsummary(res$modelos$sem_matching_nevertreated, "Nenhum", "nevertreated"),
+  "(7) S/ Match (NYT)" = criar_modelo_modelsummary(res$modelos$sem_matching_notyettreated, "Nenhum", "notyettreated")
+)
+
+arq_rob_a <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = modelos_rob_a,
+  caminho_tex = file.path(dir_tex, "tab_robustez_a_artigo.tex"),
+  caminho_png = file.path(dir_fig, "tab_robustez_a_artigo.png"),
+  titulo = "Tabela 2 (Painel A): Robustez por Método de Matching e Grupo de Controle (taxa_saldo, 2020–2025)",
+  notas = "Desfecho: taxa líquida de movimentação do CAGED (p.p. sobre estoque CLT em t-1). Erros-padrão em parênteses (bootstrap clusterizado por município); IC 95% entre colchetes."
+)
+
+knitr::include_graphics(arq_rob_a$png)
+```
+
+*Versão LaTeX (`booktabs`) para artigo:* [`tabelas_latex/tab_robustez_a_artigo.tex`](tabelas_latex/tab_robustez_a_artigo.tex).
+
+### 6.2 Painel B — Desfechos alternativos, filtros de amostra e Antigo CAGED
+
+```{r tab-robustez-ms-b, out.width = "100%"}
+modelos_rob_b <- list(
+  "(1) Fixo 2019" = criar_modelo_modelsummary(res$modelos$denom_fixo_2019, "CEM (q5)", "nevertreated"),
+  "(2) Log(Adm.)" = criar_modelo_modelsummary(res$modelos$log_admissoes, "CEM (q5)", "nevertreated"),
+  "(3) Log(Desl.)" = criar_modelo_modelsummary(res$modelos$log_desligamentos, "CEM (q5)", "nevertreated"),
+  "(4) S/ Atípicos" = criar_modelo_modelsummary(res$modelos$sem_atipicos, "CEM (q5)", "nevertreated"),
+  "(5) S/ Coorte 26" = criar_modelo_modelsummary(res$modelos$sem_coorte_2026, "CEM (q5)", "nevertreated"),
+  "(6) S/ Quedas" = criar_modelo_modelsummary(res$modelos$sem_quedas_rais, "CEM (q5)", "nevertreated"),
+  "(7) Antigo 13–19" = criar_modelo_modelsummary(res$modelos$antigo_caged_2013_2019, "CEM (q4)", "nevertreated")
+)
+
+arq_rob_b <- exportar_tabela_artigo_modelsummary(
+  lista_modelos = modelos_rob_b,
+  caminho_tex = file.path(dir_tex, "tab_robustez_b_artigo.tex"),
+  caminho_png = file.path(dir_fig, "tab_robustez_b_artigo.png"),
+  titulo = "Tabela 2 (Painel B): Robustez de Desfechos, Amostra e Série Histórica (Antigo CAGED 2013–2019)",
+  notas = "Colunas (1) e (4)-(7) em pontos percentuais; colunas (2)-(3) em variação logarítmica aproximada. Coluna (7): Antigo CAGED 2013-2019 (baseline 2013)."
+)
+
+knitr::include_graphics(arq_rob_b$png)
+```
+
+*Versão LaTeX (`booktabs`) para artigo:* [`tabelas_latex/tab_robustez_b_artigo.tex`](tabelas_latex/tab_robustez_b_artigo.tex).
+
+### 6.3 Comparação visual dos Event Studies: CEM × PSM × Sem Matching
+
+```{r fig-comp-es}
+plotar_comparacao_event_studies(res$tabelas$dinamico_comparativo)
+```
+
+### 6.4 Robustez histórica separada — Event Study do Antigo CAGED (`2013–2019`, baseline `2013`)
+
+Na janela do Antigo CAGED (`2013–2019`), há apenas `r res$modelos$antigo_caged_2013_2019$est$n_tratados` municípios tratados com covariáveis completas em `2013`, com coortes muito pequenas (`n = 2` em `2016` e `n = 5` em `2015`, `2017` e `2018`). O ATT simples é de `r fmt_num(res$modelos$antigo_caged_2013_2019$tabs$resumo$att_simples, 3)` p.p. (`EP =` `r fmt_num(res$modelos$antigo_caged_2013_2019$tabs$resumo$ep_simples, 3)`, IC 95% `r fmt_ic(res$modelos$antigo_caged_2013_2019$tabs$resumo$ic_simples_inf, res$modelos$antigo_caged_2013_2019$tabs$resumo$ic_simples_sup)`), também não significativo a 5%. Embora os leads agregados `e = -6..-2` fiquem próximos de zero dentro dos ICs simultâneos, o teste conjunto de Wald (`p < 0,0001`) é instável pela baixa cardinalidade das coortes frente às três covariáveis no estimador DR.
+
+```{r tab-antigo-es}
+tab_ant <- res$tabelas$dinamico_antigo |>
+  dplyr::mutate(
+    att = fmt_num(att, 3),
+    ep = fmt_num(ep, 3),
+    ic_sim = ifelse(
+      is.na(ic_inf),
+      "Referência (e = -1)",
+      sprintf("[%s; %s]", fmt_num(ic_inf, 3), fmt_num(ic_sup, 3))
+    ),
+    sig_95 = ifelse(sig_95, "Sim", "Não")
+  ) |>
+  dplyr::select(termo, att, ep, ic_sim, sig_95)
+
+knitr::kable(
+  tab_ant,
+  col.names = c("Evento (e = t − g)", "ATT(e) em p.p.", "EP", "IC Simultâneo 95%", "Sig. 95%"),
+  align = c("r", "r", "r", "c", "c")
+)
+```
+
+---
+
+## 7. Síntese dos achados e limitações metodológicas
+
+### Fatos verificados nos dados
+
+1. **Ausência de efeito médio estatisticamente significativo na janela `2020–2025`:** no modelo principal (`CEM q5 + DR [nevertreated]`), o efeito médio da Tarifa Zero sobre a taxa líquida anual de movimentação do CAGED é de **`r fmt_num(res$modelos$principal_saldo$tabs$resumo$att_simples, 3)` p.p.** (`EP =` `r fmt_num(res$modelos$principal_saldo$tabs$resumo$ep_simples, 3)`, IC 95% `r fmt_ic(res$modelos$principal_saldo$tabs$resumo$ic_simples_inf, res$modelos$principal_saldo$tabs$resumo$ic_simples_sup)`), resultado replicado em `taxa_admissoes` (`r fmt_num(res$modelos$principal_admissoes$tabs$resumo$att_simples, 3)` p.p.), `taxa_desligamentos` (`r fmt_num(res$modelos$principal_desligamentos$tabs$resumo$att_simples, 3)` p.p.) e em todas as 16 especificações de robustez (incluindo `notyettreated`, PSM, sem matching, denominador fixo 2019, escala logarítmica e filtros de amostra).
+2. **Ganho de equilíbrio e precisão do CEM sobre o PSM:** usando estritamente as três covariáveis pré-tratamento (`log_pib_pc`, `autonomia` e `investimento`), o CEM em quintis retém 100% dos 166 tratados, reduz o desequilíbrio multivariado `L1` de `r fmt_num(res$cem$balanceamento$l1_bruto, 4)` para `r fmt_num(res$cem$balanceamento$l1_ajustado, 4)` e produz erro-padrão menor no DiD (`r fmt_num(res$modelos$principal_saldo$tabs$resumo$ep_simples, 3)` vs. `r fmt_num(res$modelos$psm_nevertreated$tabs$resumo$ep_simples, 3)` no PSM).
+3. **Desequilíbrio residual em variáveis fora do CEM:** como o matching utilizou estritamente riqueza e indicadores fiscais, a amostra ponderada do CEM aproximou o porte médio (`log(pop)` médio ponderado de `r fmt_num(res$diag_residual_cem$log_pop_media_pond[res$diag_residual_cem$tratado == 1], 2)` nos tratados vs. `r fmt_num(res$diag_residual_cem$log_pop_media_pond[res$diag_residual_cem$tratado == 0], 2)` nos controles), mas preservou concentração regional residual no Sudeste/Sul (`r fmt_num(res$diag_residual_cem$pct_se_sul_pond[res$diag_residual_cem$tratado == 1], 1)`% nos tratados vs. `r fmt_num(res$diag_residual_cem$pct_se_sul_pond[res$diag_residual_cem$tratado == 0], 1)`% nos controles ponderados; contra 49,6% na amostra bruta).
+
+### Limitações e hipóteses abertas para investigações futuras
+
+- **Granularidade anual de `Ano_inicio`:** a planilha *TZ no Brasil* registra apenas o ano de implantação, não o mês. Municípios que implementaram a política no segundo semestre passam parte do ano `e = 0` ainda sem tarifa zero, o que pode atenuar o coeficiente instantâneo `ATT(0)`.
+- **Horizonte pós-tratamento curto para ondas recentes:** 45 dos 166 tratados adotaram em `2025` (contribuindo apenas para `e = 0`), e apenas a coorte de `2021` (22 municípios) alcança `e = +4`. Efeitos estruturais de médio/longo prazo no mercado de trabalho formal ainda têm baixo poder estatístico (`EP = ` `r fmt_num(res$modelos$principal_saldo$tabs$dinamico$ep[res$modelos$principal_saldo$tabs$dinamico$termo == 4], 2)` p.p. em `e = +4`).
+- **Choque da pandemia em `2020` e desvio na coorte `2024`:** `2020` combina o primeiro ano da série do Novo CAGED com a pandemia de COVID-19. Na coorte de `2024` (`r res$coortes_principal$n_municipios[res$coortes_principal$g_trat == 2024L]` municípios), que concentra o desvio pré-tratamento detectado no teste conjunto de Wald (`t = 2021`, `z = -2,43`), estão incluídos municípios gaúchos afetados pelas enchentes de 2024 (como Canoas e Charqueadas) — fato que coincide com `ATT(g = 2024) =` `r fmt_num(res$tabelas$coorte_principal$att[res$tabelas$coorte_principal$termo == 2024L], 2)` p.p. (não significativo) — hipótese que pode ser investigada futuramente com controles de choques estaduais ou estimação mensal a partir da data exata de início das leis municipais.
+- **Impossibilidade de emendar as duas séries do CAGED:** conforme documentado no `README.md`, o Antigo CAGED (`2010–2019`) e o Novo CAGED (`2020+`) não são diretamente comparáveis em nível; as estimações `2020–2025` e `2013–2019` devem ser lidas separadamente.
+
+---
+
+## Como reproduzir
+
+A partir da raiz do repositório:
+
+```bash
+# 1. Rodar suíte de testes unitários e de identificação sintética
+Rscript analises/tests/test_caged_cem_did.R
+
+# 2. Executar estimação completa em sessão limpa (baixa dados da release e Google Sheets)
+Rscript analises/caged_cem_did.R
+
+# 3. Renderizar este relatório Markdown
+Rscript -e 'rmarkdown::render("analises/caged_cem_did.Rmd", output_format = "github_document")'
+```
