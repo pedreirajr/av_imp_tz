@@ -1,0 +1,27 @@
+\begin{table}
+\centering
+\caption{\label{tab:tab-robustez-a}Tabela 2 (Painel A): Robustez por Método de Matching e Grupo de Controle — log(Famílias)}
+\centering
+\begin{tabular}[t]{lccccccc}
+\toprule
+  & (1) CEM q5 + DR & (2) CEM (NYT) & (3) CEM Puro & (4) CEM q4 + DR & (5) PSM + DR & (6) PSM (NYT) & (7) Sem Match\\
+\midrule
+ATT Simples & 0.0560*** & 0.0554*** & 0.0576*** & 0.0547*** & 0.0533*** & 0.0469*** & 0.0554***\\
+ & (0.0133) & (0.0135) & (0.0132) & (0.0151) & (0.0164) & (0.0154) & (0.0145)\\
+ & {}[0.0299; 0.0821] & {}[0.0291; 0.0818] & {}[0.0318; 0.0834] & {}[0.0251; 0.0842] & {}[0.0212; 0.0855] & {}[0.0167; 0.0771] & {}[0.0270; 0.0839]\\
+ATT Dinâmico (Pós) & 0.0795*** & 0.0791*** & 0.0796*** & 0.0781*** & 0.0762*** & 0.0706*** & 0.0792***\\
+ & (0.0179) & (0.0180) & (0.0189) & (0.0167) & (0.0221) & (0.0221) & (0.0170)\\
+ & {}[0.0445; 0.1146] & {}[0.0438; 0.1143] & {}[0.0425; 0.1167] & {}[0.0454; 0.1107] & {}[0.0328; 0.1196] & {}[0.0274; 0.1138] & {}[0.0458; 0.1126]\\
+\midrule
+Matching & CEM (q5) & CEM (q5) & CEM (q5) & CEM (q4) & PSM (1:1) & PSM (1:1) & Nenhum\\
+Estimador DiD & DR (3 covs) & DR (3 covs) & Reg. (\textasciitilde{}1) & DR (3 covs) & DR (3 covs) & DR (3 covs) & DR (3 covs)\\
+Grupo de controle & nevertreated & notyettreated & nevertreated & nevertreated & nevertreated & notyettreated & nevertreated\\
+p-valor Wald pré-tend. & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0064 & 0.0070 & 0.0000\\
+N Municípios tratados & 165 & 165 & 165 & 165 & 165 & 165 & 165\\
+N Municípios controle & 2860 & 2860 & 2860 & 3392 & 165 & 165 & 5300\\
+N Observações (muni×ano) & 39325 & 39325 & 39325 & 46241 & 4290 & 4290 & 71045\\
+\bottomrule
+\multicolumn{8}{l}{\rule{0pt}{1em}* p $<$ 0.1, ** p $<$ 0.05, *** p $<$ 0.01}\\
+\multicolumn{8}{l}{\rule{0pt}{1em}Desfecho: log(média mensal anual de qtd_familias) em 2013–2025. EP via bootstrap clusterizado por município (1.000 rep.); IC 95\% entre colchetes.}\\
+\end{tabular}
+\end{table}
